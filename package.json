@@ -36,6 +36,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "pdf-lib": "^1.17.1",
+    "picomatch": "^4.0.7",
     "tailwindcss": "^4.3.5",
     "typescript": "5.9",
     "wrangler": "^4.177.0"
