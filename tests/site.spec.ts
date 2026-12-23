@@ -103,6 +103,7 @@ test.describe("reduced motion", () => {
     await expect(page.getByText("10,000+", { exact: true })).toBeVisible();
     const cloud = page.getByRole("img", { name: /Rotating cloud/ });
     await cloud.scrollIntoViewIfNeeded();
+    await page.waitForLoadState("networkidle"); // icons load when the cloud comes into view
     await page.waitForTimeout(800);
     const before = await cloud.screenshot();
     await page.waitForTimeout(800);
@@ -287,4 +288,11 @@ test("every course has complete data", () => {
     expect(c.faqs.length, c.slug).toBeGreaterThanOrEqual(4);
     for (const v of [c.longOverview, c.duration, c.thumbnail?.src, ...c.capstoneProjects.flatMap((p) => [p.features, p.deliverable]), ...c.faqs.map((f) => f.a)]) expect(v, c.slug).toBeTruthy();
   }
+});
+
+test("static export keeps the security headers", async ({ request }) => {
+  const res = await request.get("/about");
+  expect(res.headers()["content-security-policy"]).toContain("font-src 'self' data:");
+  expect(res.headers()["x-frame-options"]).toBe("DENY");
+  expect((await request.get("/opengraph-image")).headers()["content-type"]).toBe("image/png");
 });

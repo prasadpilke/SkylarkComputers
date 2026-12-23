@@ -1,4 +1,4 @@
-// Builds a draft syllabus PDF per course into content/syllabi/. Run: npm run syllabi
+// Builds a draft syllabus PDF per course into public/syllabi/. Run: npm run syllabi
 import { mkdirSync, writeFileSync } from "node:fs";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { courseIncludes, courses, domainName } from "../src/data/courses.ts";
@@ -6,7 +6,7 @@ import { courseIncludes, courses, domainName } from "../src/data/courses.ts";
 const navy = rgb(0.047, 0.047, 0.188);
 const gold = rgb(0.859, 0.675, 0.192);
 const grey = rgb(0.35, 0.37, 0.45);
-mkdirSync("content/syllabi", { recursive: true });
+mkdirSync("public/syllabi", { recursive: true });
 
 for (const course of courses) {
   const pdf = await PDFDocument.create();
@@ -65,6 +65,6 @@ for (const course of courses) {
   heading("Included");
   write(courseIncludes);
   write("Modules may change. The final syllabus, batch and fees are confirmed in writing at enrolment.", { size: 9, color: grey });
-  writeFileSync(`content/syllabi/${course.slug}.pdf`, await pdf.save());
+  writeFileSync(`public/syllabi/${course.slug}.pdf`, await pdf.save());
   console.log("wrote", course.slug);
 }

@@ -1,24 +1,9 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-import nodemailer from "nodemailer";
-import { domainName, getCourse } from "@/data/courses";
-import { site } from "@/data/site";
-import type { Env } from "./env";
-import type { Details, FormType } from "./schema";
+import { domainName, getCourse } from "../src/data/courses";
+import { site } from "../src/data/site";
+import type { Details, FormType } from "../src/lib/schema";
 
-type Mail = { to: string; subject: string; text: string; html: string; replyTo?: string };
-
-export async function sendMail(env: Env, mail: Mail) {
-  if (!env.gmail) {
-    // Development: write to .mail/ instead of sending.
-    const dir = path.join(/* turbopackIgnore: true */ process.cwd(), ".mail");
-    await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.json`), JSON.stringify(mail, null, 2));
-    return;
-  }
-  const transport = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: env.gmail, connectionTimeout: 8000, socketTimeout: 8000 });
-  await transport.sendMail({ from: { name: site.name, address: env.gmail.user }, ...mail });
-}
+export type Mail = { to: string; subject: string; text: string; html: string; replyTo?: string };
+export type Send = (gmail: { user: string; pass: string }, mail: Mail) => Promise<void>;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const header = (s: string) => s.replace(/[\r\n]+/g, " ").slice(0, 150);
@@ -42,7 +27,7 @@ export function otpMail(to: string, code: string): Mail {
 
 const labels: Record<FormType, string> = { registration: "Registration", enquiry: "Quick enquiry", demo: "Free demo request", mentorship: "Alumni mentorship request", syllabus: "Syllabus download" };
 
-export function leadMail(d: Details): Mail {
+export function leadMail(d: Details, receiver: string): Mail {
   const course = getCourse(d.course);
   const rows: [string, string][] = [
     ["Form", labels[d.formType]],
@@ -56,7 +41,7 @@ export function leadMail(d: Details): Mail {
     ["Time (IST)", new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date())],
   ];
   return {
-    to: site.email,
+    to: receiver,
     replyTo: d.email,
     subject: header(`${labels[d.formType]}: ${d.name}`),
     text: rows.map(([k, v]) => `${k}: ${v}`).join("\n"),

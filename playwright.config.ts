@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Never use real credentials in tests: blank them and write mail to .mail/.
-const env = { GMAIL_USER: "", GMAIL_APP_PASSWORD: "", OTP_SECRET: "", SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", MAIL_MODE: "file" };
+// The tests serve the built out/ folder with Pages Functions. Run `npm run build` first.
+// Real credentials in .env must not be loaded, so no test can send email.
+const env = { CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false", CLOUDFLARE_INCLUDE_PROCESS_ENV: "false", WRANGLER_SEND_METRICS: "false" };
 
 export default defineConfig({
   testDir: "tests",
@@ -11,10 +12,9 @@ export default defineConfig({
   reporter: [["list"]],
   projects: [
     { name: "site", testMatch: "site.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:3300" } },
-    { name: "otp", testMatch: "otp.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:3301" } },
+    { name: "otp", testMatch: "otp.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:3300" } },
   ],
   webServer: [
-    { command: "npx next start -p 3300", url: "http://localhost:3300", env, reuseExistingServer: false, timeout: 120_000 },
-    { command: "npx next dev --turbopack -p 3301", url: "http://localhost:3301", env, reuseExistingServer: false, timeout: 120_000 },
+    { command: "npm run pages:dev -- --port 3300", url: "http://localhost:3300", env, reuseExistingServer: false, timeout: 120_000 },
   ],
 });

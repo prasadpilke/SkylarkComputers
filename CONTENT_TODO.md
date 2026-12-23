@@ -15,7 +15,7 @@
 ## Review drafts
 - `src/data/courses.ts`: modules, capstones, tools, roles. `src/data/home.ts`: tool-to-course links, guides.
 - `src/data/pages.ts`, `src/data/policies.ts`: processes, FAQs, privacy, terms, refund, placement support.
-- `content/syllabi/`: PDFs are marked "Draft syllabus".
+- `public/syllabi/`: PDFs are marked "Draft syllabus".
 - `public/brand/skylark-logo.jpeg`: a transparent version would sit better.
 
 ## Placements page and new courses (Phase 2)

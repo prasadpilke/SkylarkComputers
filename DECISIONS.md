@@ -44,3 +44,10 @@ About: prose and ruled objectives, the Lab diorama. Contact: form first, campus 
 
 ## Database
 - Supabase replaces Upstash Redis for rate limits and one-time-code use. The site calls SQL functions with the secret key from the server; anonymous access is revoked. Leads are still delivered by email only.
+
+## Cloudflare Pages
+- Static export plus Pages Functions, replacing the Netlify setup and Next.js API routes.
+- Mail goes through `worker-mailer` to Gmail on port 465; `nodemailer` does not run on Cloudflare.
+- Security headers are in `public/_headers`; function responses set their own.
+- Syllabus PDFs are in `public/syllabi/`. A function blocks direct access; the API route reads them through `ASSETS`.
+- No Wrangler config file, so variables stay editable in the Cloudflare dashboard.

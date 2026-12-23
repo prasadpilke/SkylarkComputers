@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { courses, getCourse } from "@/data/courses";
 
+export const dynamic = "force-static";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const generateStaticParams = () => courses.map((c) => ({ slug: c.slug }));

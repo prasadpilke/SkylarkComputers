@@ -1,10 +1,13 @@
 import type { Status } from "./status";
 
+const absolute = (u: string) => (u.includes("://") ? u : `https://${u}`).replace(/\/$/, "");
+
 export const site = {
   name: "Skylark Computer",
   established: 2007,
   trained: "10,000+",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  /** Optional. Until it is set, a Cloudflare Pages build uses its own deployment address. */
+  url: absolute(process.env.NEXT_PUBLIC_SITE_URL || process.env.CF_PAGES_URL || "http://localhost:3000"),
   phone: "+91 7499599368",
   phoneHref: "tel:+917499599368",
   whatsappHref: "https://wa.me/917499599368",
