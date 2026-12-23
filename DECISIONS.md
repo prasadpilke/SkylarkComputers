@@ -1,0 +1,44 @@
+# Decisions
+
+## Design plan
+Palette, sampled from the logo: navy #0C0C30 and #090723, gold #DBAC31. Small gold text on light uses #7A5A0B.
+Light: canvas #F8F7F4, card #FFF, band #F1EFEA, line #DDDAD2. Dark: canvas #07061C, card #121136, band #0C0B28, line #27265A.
+Type: Outfit display (clamp 2.4rem to 4.5rem, -0.03em), Plus Jakarta text 16/1.7, JetBrains Mono for numbers and labels.
+Motif: ascent. Gold hairlines that step upward, numbered climbs, the flock.
+Home: headline left, flock in the open sky to the right (above the actions on phones); ledger as one ruled line.
+Courses: finder as three stacked questions beside a live suggestion; explorer; ruled matrix and table.
+Course: object beside the title, sticky action panel, hairline syllabus. Internships: tabs, sprint table, certificate.
+Placements: stages as a rising staircase list. Reviews: filters and breakdown, designed invitation when empty.
+About: prose and ruled objectives, the Lab diorama. Contact: form first, campus card beside it.
+3D storyboard: murmuration (skylark, </>, database, phone, chart, skylark climbing); The Climb (5 platforms on a gold path);
+7 course objects in one navy and gold material family; sample certificate with foil; isometric lab.
+
+## Choices made while building
+- The folder held only the logo at the start of this build, so everything here is new.
+
+## Phase 1 rebuild (supersedes the 3D plan above)
+- All Three.js scenes removed. The only 3D is a 2D-canvas icon cloud on the home page.
+- Palette: navy #0A1628 / #0F2040, gold #B88928 / #E5C36E; darker gold #7A5A0B for small text in light theme.
+- Animation: `motion` through `components/ui/MotionPrimitives.tsx`; reduced motion honoured.
+- Tool icons generated from Iconify sets (devicon, logos, simple-icons); company SVGs from Wikimedia Commons; photos from Unsplash.
+- No Google logo on review cards; sample reviews are labelled so nobody mistakes them for real ones.
+- CSP keeps script 'unsafe-inline' because pages are static and cannot carry per-request nonces.
+- Recruiter desk uses phone and email links, not the OTP form. Fees are not shown.
+
+## Phase 2 (typography, course domains, placements page)
+- Serif accent is Playfair Display italic, self-hosted from Fontsource.
+- 16 courses in 6 domains; the same grouping drives the mega-menu, mobile drawer and explorer.
+- Menu domain buttons use a darker gold gradient than the brief so white text stays readable.
+- Placed students, records, stories and reviews are samples, labelled as such, with initials instead of faces.
+- The records heading says "Verified Records" only once no sample rows remain.
+- The header "Request Callback" button is hidden from 1024 to 1279px so menu labels stay on one line.
+- The "Book Demo" side tab shows from 1360px; below that it covered page text.
+- The footer lists seven core courses plus a link to all of them.
+
+## Phase 3 (dark only, compact forms, remaining pages)
+- Dark mode is permanent: `class="dark"` on `<html>`, `next-themes` removed.
+- One compact lead form; contact adds optional timing and learning mode, which go into the lead email.
+- The hero headline rotates phrases; the space for the longest is reserved, and reduced motion keeps the first.
+- The contact map iframe now loads with the page (lazy), replacing the click-to-load button. Google may set cookies.
+- Mentors are roles, not invented people. Timeline has only facts we hold.
+

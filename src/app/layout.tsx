@@ -1,0 +1,45 @@
+import type { Metadata, Viewport } from "next";
+import { FloatingStack } from "@/components/shell/FloatingStack";
+import { Footer } from "@/components/shell/Footer";
+import { Navbar } from "@/components/shell/Navbar";
+import { Providers } from "@/components/shell/Providers";
+import { UtilityBar } from "@/components/shell/UtilityBar";
+import { JsonLd } from "@/components/ui/JsonLd";
+import { site } from "@/data/site";
+import { jakarta, mono, outfit, playfair } from "./fonts";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { default: "Skylark Computer | Programming classes in Nigdi, Pune since 2007", template: "%s | Skylark Computer" },
+  description: "Java, C++, Python and BI, web, Angular, Android and MySQL courses with communication training and a domain internship in Nigdi, Pune.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#060e1f",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`dark ${outfit.variable} ${jakarta.variable} ${mono.variable} ${playfair.variable}`}>
+      <body>
+        <JsonLd data={{
+          "@context": "https://schema.org", "@type": "EducationalOrganization", name: site.name, url: site.url,
+          foundingDate: String(site.established), telephone: site.phone, email: site.email,
+          address: { "@type": "PostalAddress", streetAddress: site.street, addressLocality: site.city, addressRegion: "Maharashtra", postalCode: site.postalCode, addressCountry: "IN" },
+        }} />
+        <Providers>
+          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:bg-navy focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
+          <UtilityBar />
+          <Navbar />
+          <main id="main">{children}</main>
+          <Footer />
+          <FloatingStack />
+        </Providers>
+      </body>
+    </html>
+  );
+}

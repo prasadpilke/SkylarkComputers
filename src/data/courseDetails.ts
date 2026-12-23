@@ -1,0 +1,178 @@
+// Curriculum drafts for owner review. Durations and batch timings are indicative (see CONTENT_TODO.md).
+export type Detail = {
+  duration: string;
+  overview: string;
+  highlights: string[];
+  prerequisites: string[];
+  /** Extra before and after pairs, joined with | */
+  pairs: string[];
+  /** Extra modules as "Title: topic; topic" */
+  modules: string[];
+  /** One per capstone: "features | database or API deliverable" */
+  builds: string[];
+  /** "Question | Answer" */
+  faqs: string[];
+};
+
+export const courseDetails: Record<string, Detail> = {
+  "logic-building-cpp": {
+    duration: "10 to 12 weeks",
+    overview: "This is the first course for anyone who has not coded, or who has coded by copying. Each problem is drawn as steps, traced by hand and only then typed. By the end you can read a question, plan an answer and find your own mistakes with a debugger.",
+    highlights: ["Dry-run tables before every program", "Weekly timed written rounds", "Debugger practice from the first month", "Three console applications saved to files"],
+    prerequisites: ["No coding background needed", "Comfort with school-level arithmetic"],
+    pairs: ["Read another person's code with difficulty|Trace unfamiliar code and say what it prints"],
+    modules: ["Files and projects: Header files; File streams; Saving records; A mini project"],
+    builds: ["Add and search books, issue and return, fine calculation|Text file store with a record format you design", "Seat map, booking, waiting list, cancellation charges|Booking file that survives a restart", "Menu, bill totals, discounts, day-end summary|Daily sales file and a printed report"],
+    faqs: ["I am weak at maths. Can I still join?|Yes. The problems use everyday arithmetic, and the steps are practised in class until they are clear.", "Why C++ and not Python first?|C++ makes you handle types and memory yourself, which makes later languages easier to follow.", "Do we get written practice?|Yes. Pattern, array and string questions are solved on paper and then at the computer.", "What should I take after this?|Core Java or Data Structures and Algorithms are the usual next steps."],
+  },
+  "oops-enterprise-java": {
+    duration: "4 to 5 months",
+    overview: "You learn Core Java and object design properly before touching Spring. Once classes, interfaces and collections make sense, you build a login system and REST services in Spring Boot and learn to explain how a request travels through them.",
+    highlights: ["Object design exercises on the board", "JDBC before any framework", "Login and roles in Spring Boot", "Postman collections for every service"],
+    prerequisites: ["Basic programming in any language", "Comfort with loops and functions"],
+    pairs: ["Copy configuration without knowing why|Say what each Spring annotation in your project does"],
+    modules: ["Testing and delivery: JUnit; Logging; Git workflow; Packaging a jar"],
+    builds: ["Room allotment, fee dues, complaint tickets|MySQL schema and REST endpoints for rooms and tickets", "Doctor slots, booking, cancellation, clash prevention|Transactional booking API with a unique slot rule", "Leave request, approval, roles, history|Secured endpoints and an audit table"],
+    faqs: ["Is Core Java covered from the start?|Yes. It begins with the JVM and data types before object design.", "How much Spring is included?|Dependency injection, MVC, data access and Spring Boot with security basics.", "Do I need SQL first?|No. The SQL needed for JDBC and JPA is taught as you go.", "Will I build something I can show?|Yes. Each capstone ends with a running service and a Git history."],
+  },
+  "python-bi-analytics": {
+    duration: "4 to 5 months",
+    overview: "Real data arrives messy. You clean it with Python, model it, and build Power BI and Tableau dashboards that answer a question someone actually asked. Every chart has to be defended in plain words.",
+    highlights: ["pandas cleaning on messy files", "DAX measures on a proper data model", "The same question answered in Power BI and Tableau", "Short findings note with each dashboard"],
+    prerequisites: ["Basic Excel use", "No earlier coding required"],
+    pairs: ["Report numbers without checking them|Test totals against the source before presenting"],
+    modules: ["SQL for analysts: Filters; Joins; Grouping; Window functions"],
+    builds: ["Sales by shop and month, slow stock, season patterns|Cleaned dataset, star schema and dashboard", "Crowding by route and hour, comparison views|Trip table model and a Tableau story", "Branch and year drill-through, filters, summary page|Data model with DAX measures and row filters"],
+    faqs: ["Can a commerce or arts student join?|Yes. The course starts with Python basics and builds up to dashboards.", "Which BI tool do we learn?|Both Power BI and Tableau.", "Is statistics included?|Yes, the parts an analyst uses: averages, spread, sampling and correlation.", "Will I have a portfolio?|You finish with three dashboards and the files behind them."],
+  },
+  "full-stack-web-development": {
+    duration: "5 to 6 months",
+    overview: "You start with plain HTML and CSS, make pages that fit a small phone, then add JavaScript and React. Work goes online early, so your resume carries links that open instead of a list of subjects.",
+    highlights: ["Phone-first layouts", "Keyboard and screen reader basics", "React with routing and forms", "Live deployment of each project"],
+    prerequisites: ["No coding background needed", "Comfort using a computer and browser"],
+    pairs: ["Lose work by overwriting files|Keep a clean Git history and share a repository"],
+    modules: ["Server basics: Node.js; Express routes; A database table; Environment settings"],
+    builds: ["Weekly menu, cart, order status, admin list|Orders API and a stored order table", "Flat-wise dues, receipts, notices, login|Dues and receipts tables with protected routes", "Seat selection, checkout, ticket view on phones|Booking endpoint that rejects a taken seat"],
+    faqs: ["Is this front end only?|The focus is the front end, with enough server and database work to make a project complete.", "Do you teach Angular here?|No. Angular has its own course.", "Do I need a high-end laptop?|No. The tools used run on an ordinary laptop, and lab computers are available.", "Are projects put online?|Yes. Each one is deployed and linked from your resume."],
+  },
+  "frontend-angular": {
+    duration: "3 to 4 months",
+    overview: "Service companies maintain large Angular applications full of forms and tables. This course teaches TypeScript first, then components, services and reactive forms, and ends with reading and fixing an existing codebase.",
+    highlights: ["TypeScript before Angular", "Reactive forms with real validation", "Reading an unfamiliar project", "Unit tests for services"],
+    prerequisites: ["HTML, CSS and JavaScript basics", "Familiarity with a code editor"],
+    pairs: ["Put all logic inside one file|Move data access into services that can be tested"],
+    modules: ["Working in a team codebase: Code structure; Reviews; Debugging; Accessibility checks"],
+    builds: ["Student list, filters, edit form, validation|REST integration with paging", "Stock entries, low stock alerts, roles|Guarded routes and an HTTP interceptor", "Ticket board, status changes, history|Typed services against a mock API"],
+    faqs: ["Is React covered too?|No. React is taught in the Modern JavaScript and React course.", "Do I need TypeScript before joining?|No. It is the first module.", "What kind of jobs use Angular?|Enterprise web applications, often in service and product support teams.", "Will we work on existing code?|Yes. One module is about finding your way in a project you did not write."],
+  },
+  "android-app-development": {
+    duration: "4 to 5 months",
+    overview: "You build native screens, store data on the phone, call a server and package a signed APK. Testing happens on a real device, where rotation, poor networks and permissions show what a simulator hides.",
+    highlights: ["Testing on a physical phone", "Offline storage with Room", "Crash log reading", "A signed APK for each project"],
+    prerequisites: ["Basic Java or any OOP language", "An Android phone is helpful"],
+    pairs: ["Freeze the screen during a download|Move slow work off the main thread"],
+    modules: ["Java or Kotlin for Android: Classes; Collections; Null safety; Coroutines basics"],
+    builds: ["Attendance marking, offline list, sync|Room database with a sync endpoint", "Expense entry, categories, monthly view|Local database with export", "Service request, photo, status updates|REST calls with retry handling"],
+    faqs: ["Is Kotlin used?|The course covers the Java or Kotlin you need for Android; confirm the current batch language at the demo.", "Can I publish to the Play Store?|You learn the store checklist. Publishing needs your own developer account.", "Is iOS included?|No. This course is Android only.", "Do I need a powerful computer?|Android Studio runs better with more memory; lab computers are available."],
+  },
+  "mysql-database-mastery": {
+    duration: "8 to 10 weeks",
+    overview: "Everything is typed at the MySQL command line. You design tables from a written requirement, write joins until the duplicates stop surprising you, and practise backup and restore before you need them.",
+    highlights: ["Command line throughout", "ER diagrams from written requirements", "EXPLAIN on slow queries", "Restore drills"],
+    prerequisites: ["Basic computer use", "No earlier SQL required"],
+    pairs: ["Change data without a safety net|Use transactions and roll back a mistake"],
+    modules: ["Reporting queries: Window functions; Common table expressions; Exports; A case study"],
+    builds: ["Members, loans, fines, reports|Schema, constraints and stored procedures", "Products, orders, stock movement|Triggers and transactional updates", "Students, batches, fees, attendance|Indexed reports and a backup script"],
+    faqs: ["Why not use a graphical tool?|You will see one, but typing queries makes you understand what the tool does.", "Is this enough for a DBA job?|It is a foundation for junior SQL and support roles, not a full DBA programme.", "Are PostgreSQL or Oracle covered?|The course teaches MySQL. Most SQL carries over.", "Is it useful alongside Java?|Yes. Many students take it with a Java course."],
+  },
+  "core-java-fundamentals": {
+    duration: "8 to 10 weeks",
+    overview: "A short, patient start to Java. You write small programs, turn them into classes and learn why objects exist by building examples you can describe in your own words.",
+    highlights: ["Small programs every session", "Class design on paper first", "Stack trace reading", "Ready for Spring afterwards"],
+    prerequisites: ["No Java needed", "Loops and conditions help but are revised"],
+    pairs: ["Store everything in separate arrays|Choose a list, set or map that suits the data"],
+    modules: ["Strings and useful classes: String; StringBuilder; Wrapper classes; Dates", "Practice project: Requirements; Class design; File storage; Review"],
+    builds: ["Accounts, deposits, withdrawals, statements|File-based account store", "Questions, scoring, results list|Collection-backed question bank", "Items, billing, stock update|Text file persistence"],
+    faqs: ["How is this different from OOPs and Enterprise Java?|This stops at Core Java. The longer course continues into Spring and Spring Boot.", "Is it good for college exams?|The concepts match most first Java papers, though the focus is practice.", "Will I write code in class?|Yes, in every session.", "What comes next?|Spring Boot and Backend API Engineering, or Data Structures and Algorithms."],
+  },
+  "data-structures-algorithms": {
+    duration: "3 to 4 months",
+    overview: "Coding rounds ask you to choose a structure and justify it. You learn the structures, estimate cost, and practise against a timer in C++ or Java until your reasoning is quicker than your guessing.",
+    highlights: ["Choice of C++ or Java", "Weekly mock coding rounds", "Patterns grouped by idea", "Explaining the solution aloud"],
+    prerequisites: ["Comfort with one programming language", "Arrays and functions"],
+    pairs: ["Memorise solutions|Rebuild a solution from the pattern behind it"],
+    modules: ["Strings and searching: Sliding window; Binary search; String patterns", "Interview rounds: Timed sets; Code review; Talking through a solution"],
+    builds: ["Undo, redo and history|Stack implementation with tests", "Shortest route between stops|Graph from a file with BFS and Dijkstra", "Top items from a large list|Heap solution with a cost comparison"],
+    faqs: ["Is this only for product companies?|No. Many service company tests also include these questions.", "C++ or Java?|Either. Pick the one you already know better.", "How much practice is expected at home?|A few problems between sessions makes a clear difference.", "Is dynamic programming included?|Yes, at an introductory to intermediate level."],
+  },
+  "full-stack-java-developer": {
+    duration: "6 to 7 months",
+    overview: "One product built from database to screen. You design tables, write Spring Boot services, build a React front end and deploy it, so you can follow a button click all the way to a row and back.",
+    highlights: ["One connected project", "Java, Spring Boot, React and MySQL", "Code review on pull requests", "Deployment and demo"],
+    prerequisites: ["Basic programming", "Time for practice between classes"],
+    pairs: ["Debug by changing things at random|Read logs and network calls to find the fault"],
+    modules: ["Web basics: HTML; CSS; JavaScript; HTTP"],
+    builds: ["Raise, assign and close tickets|Ticket, user and history tables behind secured APIs", "Catalogue, cart and orders|Order service with transactions", "Courses, batches and enrolments|REST API with role-based screens"],
+    faqs: ["Is this suitable for a complete beginner?|Possible, but taking Logic Building first makes it much easier.", "How is it different from the web course?|The server side here is Java and Spring Boot.", "Do I get one project or three?|Three briefs are offered; you take at least one to a deployed finish.", "Is Git taught?|Yes, from the first project."],
+  },
+  "spring-boot-backend-api": {
+    duration: "3 to 4 months",
+    overview: "For students who know Java and want backend work. You design endpoints, validate input, secure access, write tests and return errors that help the person calling your service.",
+    highlights: ["Resource design before code", "Automated tests", "Authentication and roles", "API documentation"],
+    prerequisites: ["Core Java and OOP", "Basic SQL"],
+    pairs: ["Put business rules in the controller|Keep controllers thin and services testable"],
+    modules: ["Documentation and delivery: OpenAPI; Profiles; Packaging; Deployment basics", "Security in practice: Password hashing; Tokens; Roles; Common mistakes"],
+    builds: ["Catalogue, search and paging|Documented endpoints with tests", "Wallet transfers with limits|Transactional service and ledger table", "Notification requests with retries|Queue table and scheduled sender"],
+    faqs: ["Do I need front-end knowledge?|No. You test with Postman.", "Is microservices covered?|It is introduced; the focus is building one service well.", "Which database is used?|MySQL.", "Is testing really included?|Yes. Each capstone has automated tests."],
+  },
+  "python-automation": {
+    duration: "8 to 10 weeks",
+    overview: "Learn Python by removing repetitive work. You read folders of files, merge sheets, call web services and schedule a daily report, writing scripts you can change when the job changes.",
+    highlights: ["Scripts for real chores", "Excel and CSV handling", "Scheduled runs", "Readable, reusable code"],
+    prerequisites: ["No coding needed", "Comfort with files and spreadsheets"],
+    pairs: ["Stop at the first error message|Handle errors and write a log"],
+    modules: ["Web and APIs: Requests; JSON; Rate limits", "Delivery: Command line arguments; Scheduling; Sharing a script"],
+    builds: ["Merge, clean and total many sheets|Summary workbook and log file", "Sort and rename files by rule|Dry-run mode and an undo record", "Fetch data from an API daily|CSV history and a short report"],
+    faqs: ["Is this useful for non-IT jobs?|Yes. Office and reporting work often has tasks a script can do.", "Do we send emails from scripts?|You learn to draft them safely; sending needs your own account settings.", "Is data analysis included?|Only the basics. The Analytics Suite goes further.", "Which operating system is used?|Windows in the lab; the scripts work elsewhere with small changes."],
+  },
+  "power-bi-tableau": {
+    duration: "8 to 10 weeks",
+    overview: "A dashboard is only useful if someone can act on it. You prepare data, model relationships, write basic DAX and practise presenting findings without jargon.",
+    highlights: ["Power BI and Tableau", "Data modelling first", "Chart choice critique", "Presenting to the class"],
+    prerequisites: ["Basic Excel", "No coding required"],
+    pairs: ["Refresh reports by hand|Set up a model that refreshes cleanly", "Explain a chart by reading its labels|Say what changed and what to do about it"],
+    modules: ["SQL basics for reporting: Select; Joins; Grouping", "Review and publish: Feedback rounds; Sharing; Access"],
+    builds: ["Attendance and fees overview|Star schema with date table", "Shop performance comparison|DAX measures and drill-down", "Public dataset story|Tableau story with calculated fields"],
+    faqs: ["Is Python part of this?|No. See the Python and BI Analytics Suite for that.", "Do I need a licence?|Power BI Desktop and Tableau Public are free to use.", "Is it suitable for working professionals?|Yes. Ask about evening and Saturday batches.", "What will I show in interviews?|Three dashboards and the reasoning behind each."],
+  },
+  "javascript-react": {
+    duration: "3 to 4 months",
+    overview: "Understand how JavaScript behaves before adding a framework. Closures, promises and the DOM come first, then React components, state and routing.",
+    highlights: ["Closures and async explained with traces", "Reusable components", "Error and loading states", "Component tests"],
+    prerequisites: ["HTML and CSS basics", "Any programming exposure helps"],
+    pairs: ["Repeat the same markup everywhere|Extract components with clear inputs"],
+    modules: ["Browser tools: DevTools; Debugging; Performance basics", "Delivery: Git; Build; Hosting"],
+    builds: ["Task board with drag and filters|Local persistence and a mock API", "Recipe finder with search|Public API with caching", "Expense splitter for groups|Shared state and form validation"],
+    faqs: ["How is this different from Full-Stack Web?|It goes deeper into JavaScript and React and skips most of the server.", "Is TypeScript included?|It is introduced; Angular students study it fully.", "Do I need Node experience?|No.", "Will I learn hooks?|Yes, function components and hooks throughout."],
+  },
+  "android-firebase-rest": {
+    duration: "3 to 4 months",
+    overview: "For students who can already build a screen. You add sign-in, cloud storage, notifications and REST calls, and make the app behave when the network is slow or missing.",
+    highlights: ["Firebase authentication", "Firestore data rules", "Retrofit calls", "Offline handling"],
+    prerequisites: ["Android basics", "Java or Kotlin"],
+    pairs: ["Leave the database open to anyone|Write security rules that limit access", "Ignore crash reports|Read a report and fix the cause"],
+    modules: ["Architecture: ViewModel; Repository; State", "Testing: Unit tests; Manual test plan; Devices"],
+    builds: ["Group notes with sign-in|Firestore collections with rules", "Local service listing|REST client with paging", "Photo complaint tracker|Storage uploads and notifications"],
+    faqs: ["Do I need the Android App Development course first?|Yes, or equivalent experience.", "Is Firebase free?|The free tier is enough for course projects.", "Is backend coding included?|You use Firebase and existing APIs; writing servers is taught in the Java courses.", "Can the app work offline?|Yes, that is one of the module goals."],
+  },
+  "sql-optimization-schema": {
+    duration: "6 to 8 weeks",
+    overview: "For people who can write queries and want them to stay correct and fast. You normalise schemas, read execution plans and measure each change instead of hoping.",
+    highlights: ["Before and after timings", "Composite index design", "Window functions", "Lock and transaction cases"],
+    prerequisites: ["Comfort with SELECT and JOIN", "Basic table design"],
+    pairs: ["Blame the server for slowness|Find the query and the missing index", "Ignore concurrent updates|Choose a transaction level and say why"],
+    modules: ["Measuring: Slow query log; Sample data; Timing", "Case studies: Reporting; Booking; Inventory"],
+    builds: ["Speed up a sales report|Index plan with timings", "Redesign a flat spreadsheet table|Normalised schema and migration script", "Prevent double booking|Constraints and transactions with tests"],
+    faqs: ["Is this for beginners?|No. Take Database Mastery with MySQL first if SQL is new.", "Which tool shows the plan?|EXPLAIN at the MySQL command line, and Workbench.", "Is NoSQL covered?|No.", "Will it help in interviews?|Index and normalisation questions are common in backend and data rounds."],
+  },
+};
