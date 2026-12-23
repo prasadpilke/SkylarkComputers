@@ -42,3 +42,5 @@ About: prose and ruled objectives, the Lab diorama. Contact: form first, campus 
 - The contact map iframe now loads with the page (lazy), replacing the click-to-load button. Google may set cookies.
 - Mentors are roles, not invented people. Timeline has only facts we hold.
 
+## Database
+- Supabase replaces Upstash Redis for rate limits and one-time-code use. The site calls SQL functions with the secret key from the server; anonymous access is revoked. Leads are still delivered by email only.

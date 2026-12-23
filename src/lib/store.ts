@@ -1,4 +1,3 @@
-import { Redis } from "@upstash/redis";
 import type { Env } from "./env";
 
 export type Store = {
@@ -45,25 +44,34 @@ const memoryStore: Store = {
   },
 };
 
-function upstashStore(redis: Redis): Store {
+/** Calls the SQL functions in supabase/migrations over Supabase's REST API. */
+function supabaseStore({ url, key }: { url: string; key: string }): Store {
+  async function rpc<T>(name: string, args: object): Promise<T> {
+    const res = await fetch(`${url.replace(/\/$/, "")}/rest/v1/rpc/${name}`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify(args),
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) throw new Error(`Supabase ${name} failed with ${res.status}`);
+    const text = await res.text();
+    return (text ? JSON.parse(text) : null) as T;
+  }
   return {
-    async incr(key, ttl) {
-      const [count, , remaining] = await redis.multi().incr(key).expire(key, ttl, "NX").ttl(key).exec<[number, number, number]>();
-      return { count, ttl: Math.max(1, remaining) };
+    async incr(k, ttl) {
+      const [row] = await rpc<{ count: number; ttl: number }[]>("rate_incr", { p_key: k, p_ttl: ttl });
+      return row;
     },
-    async decr(key) {
-      await redis.decr(key);
+    async decr(k) {
+      await rpc("rate_decr", { p_key: k });
     },
-    async claim(key, ttl) {
-      return (await redis.set(key, 1, { nx: true, ex: ttl })) === "OK";
+    claim: (k, ttl) => rpc<boolean>("rate_claim", { p_key: k, p_ttl: ttl }),
+    async release(k) {
+      await rpc("rate_release", { p_key: k });
     },
-    async release(key) {
-      await redis.del(key);
-    },
-    async ttl(key) {
-      return Math.max(0, await redis.ttl(key));
-    },
+    ttl: (k) => rpc<number>("rate_ttl", { p_key: k }),
   };
 }
 
-export const getStore = (env: Env): Store => (env.redis ? upstashStore(new Redis(env.redis)) : memoryStore);
+export const getStore = (env: Env): Store => (env.supabase ? supabaseStore(env.supabase) : memoryStore);

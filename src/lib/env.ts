@@ -5,8 +5,8 @@ const schema = z.object({
   GMAIL_USER: optional,
   GMAIL_APP_PASSWORD: optional,
   OTP_SECRET: optional.pipe(z.string().min(16).optional()),
-  UPSTASH_REDIS_REST_URL: optional,
-  UPSTASH_REDIS_REST_TOKEN: optional,
+  SUPABASE_URL: optional,
+  SUPABASE_SERVICE_ROLE_KEY: optional,
 });
 
 export const DEV_SECRET = "local-development-only-secret";
@@ -20,10 +20,10 @@ export function getEnv() {
   const gmail = e.GMAIL_USER && e.GMAIL_APP_PASSWORD && (isProd() || process.env.MAIL_MODE !== "file")
     ? { user: e.GMAIL_USER, pass: e.GMAIL_APP_PASSWORD.replace(/\s/g, "") }
     : null;
-  const redis = e.UPSTASH_REDIS_REST_URL && e.UPSTASH_REDIS_REST_TOKEN
-    ? { url: e.UPSTASH_REDIS_REST_URL, token: e.UPSTASH_REDIS_REST_TOKEN }
+  const supabase = e.SUPABASE_URL && e.SUPABASE_SERVICE_ROLE_KEY
+    ? { url: e.SUPABASE_URL, key: e.SUPABASE_SERVICE_ROLE_KEY }
     : null;
-  if (isProd() && (!gmail || !redis || !e.OTP_SECRET)) return null;
-  return { secret: e.OTP_SECRET ?? DEV_SECRET, gmail, redis };
+  if (isProd() && (!gmail || !supabase || !e.OTP_SECRET)) return null;
+  return { secret: e.OTP_SECRET ?? DEV_SECRET, gmail, supabase };
 }
 export type Env = NonNullable<ReturnType<typeof getEnv>>;

@@ -16,7 +16,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run build`, then `npm test` (n
 
 1. Copy `.env.example` to `.env.local`.
 2. Gmail: turn on 2-Step Verification for the account, then Google Account > Security > App passwords. Create one and paste the 16 characters into `GMAIL_APP_PASSWORD`.
-3. Upstash: create a free Redis database at upstash.com and copy the REST URL and token.
+3. Supabase: run `supabase/migrations/20261223000000_rate_limits.sql` in the SQL Editor, then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (Project Settings, API Keys).
 4. `OTP_SECRET`: `openssl rand -base64 32`.
 
 ## Deploy on Netlify

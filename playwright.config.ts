@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Never use real credentials in tests: blank them and write mail to .mail/.
-const env = { GMAIL_USER: "", GMAIL_APP_PASSWORD: "", OTP_SECRET: "", UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "", MAIL_MODE: "file" };
+const env = { GMAIL_USER: "", GMAIL_APP_PASSWORD: "", OTP_SECRET: "", SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", MAIL_MODE: "file" };
 
 export default defineConfig({
   testDir: "tests",
