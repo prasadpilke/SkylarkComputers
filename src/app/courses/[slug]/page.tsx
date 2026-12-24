@@ -20,7 +20,7 @@ export const generateStaticParams = () => courses.map((c) => ({ slug: c.slug }))
 
 export async function generateMetadata({ params }: Params) {
   const c = getCourse((await params).slug);
-  return c ? meta(`/courses/${c.slug}`, c.title, c.shortSummary) : {};
+  return c ? meta(`/courses/${c.slug}`, `${c.title} in Nigdi, Pune`, c.shortSummary) : {};
 }
 
 const careerPack = [

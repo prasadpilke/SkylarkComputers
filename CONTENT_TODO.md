@@ -36,3 +36,6 @@
 - College credit letter wording, and the directions text on the contact page.
 - Videos and campus photos: all thumbnails and photos are stock.
 
+## Student messages (src/data/messages.ts)
+- Get each student's permission to publish their name and message. Remove anyone who declines.
+- Confirm "since 2007" and "10,000+ trained": the requirements document says 2008 and 7,000+.

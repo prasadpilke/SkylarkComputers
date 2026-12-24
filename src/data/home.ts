@@ -29,17 +29,6 @@ export const why = [
 ];
 
 /** Names are sample placeholders, not real students. Replace with real, permitted reviews and set sample to false. */
-export const studentReviews = [
-  { name: "Aarav Deshmukh", course: "OOPs & Enterprise Java", text: "Dry runs on the board made inheritance and interfaces make sense to me. The Spring Boot project gave me something real to talk about." },
-  { name: "Snehal Kulkarni", course: "Python & BI Analytics Suite", text: "I had never coded before. We started with small Python scripts and ended with a Power BI dashboard I built myself." },
-  { name: "Rohan Patil", course: "Logic Building with C++", text: "Pattern problems felt silly at first. After a month I could trace a nested loop without running it." },
-  { name: "Priya Sharma", course: "Full-Stack Web Development", text: "The trainer sat with me until my React form worked. The mock interview after that showed me where I was weak." },
-  { name: "Omkar Joshi", course: "Database Mastery with MySQL CLI", text: "Typing every query in the terminal was slow at first. Now joins and indexes are easy to explain." },
-  { name: "Neha Verma", course: "Frontend Engineering with Angular", text: "Components, services and routing were taught one at a time, with a small task after each." },
-  { name: "Siddharth Pawar", course: "Android App Development", text: "I put my first app on my own phone in the third week. That kept me going." },
-  { name: "Ananya Deshpande", course: "Python & BI Analytics Suite", text: "The communication sessions helped as much as the code. I can now explain my project without freezing." },
-].map((r) => ({ ...r, sample: true }));
-
 export const roadmap = [
   { title: "Logic & C++", text: "Flowcharts, loops and arrays, traced by hand. You leave able to turn a question into working steps." },
   { title: "Core Tech Stack", text: "Java, Python, web, Angular or Android, taught by building. You leave with code you can explain." },

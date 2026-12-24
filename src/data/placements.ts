@@ -107,14 +107,6 @@ export const philosophy = [
   ["Build a sustainable IT career", "Join ready to write clean code and keep learning."],
 ];
 
-export const reviews = [
-  { name: "Aarav Deshmukh", text: "The mock rounds were harder than my real interview. I knew how to explain my Spring Boot project." },
-  { name: "Snehal Kulkarni", text: "My resume went from a list of subjects to three dashboards I could talk about." },
-  { name: "Rohan Patil", text: "I was asked to dry run a loop in the interview. We had done that every week." },
-  { name: "Priya Sharma", text: "The coordinator read each job description with me so I did not apply blindly." },
-  { name: "Omkar Joshi", text: "After my first rejection the trainer showed me which joins I had got wrong." },
-  { name: "Ananya Deshpande", text: "Group discussion practice helped me speak up without cutting others off." },
-].map((r) => ({ ...r, sample: true }));
 
 export const faqs = [
   ["Who is eligible for placement assistance?", "Students who complete at least 80% of the syllabus and practicals, keep 80% attendance and meet the company's own criteria."],

@@ -3,10 +3,11 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { reviews } from "@/data/placements";
+import { studentMessages as reviews } from "@/data/messages";
 import { site } from "@/data/site";
 import { AnimatePresence, motion, pop } from "../ui/MotionPrimitives";
-import { Avatar, SampleChip, SectionTitle } from "./shared";
+import { MessageCard } from "../sections/MessageCard";
+import { Avatar, SectionTitle } from "./shared";
 
 export function ReviewCarousel() {
   const [at, setAt] = useState(0);
@@ -34,9 +35,7 @@ export function ReviewCarousel() {
               <motion.ul key={at} {...pop} className="grid gap-4 md:grid-cols-2">
                 {pair.map((r) => (
                   <li key={r.name} className="flex flex-col rounded-xl border border-line bg-card p-5">
-                    <p className="flex items-center gap-3"><Avatar name={r.name} size="size-11 text-sm" /><span className="font-semibold text-ink">{r.name}</span></p>
-                    <p className="mt-3 flex items-center justify-between gap-2"><span role="img" aria-label="5 out of 5 stars" className="text-accent">★★★★★</span><SampleChip text="Sample review" /></p>
-                    <p className="mt-2">{r.text}</p>
+                    <MessageCard m={r} />
                   </li>
                 ))}
               </motion.ul>

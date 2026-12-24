@@ -1,24 +1,23 @@
 import Link from "next/link";
 import { Callback } from "@/components/home/Callback";
 import { SectionTitle } from "@/components/placements/shared";
-import { ReviewWall } from "@/components/sections/ReviewWall";
-import { VideoGallery } from "@/components/sections/VideoGallery";
-import { AnimatedCounter, SectionReveal, StaggerItem, StaggerList } from "@/components/ui/MotionPrimitives";
-import { stories } from "@/data/placements";
-import { highlights, ratingBars } from "@/data/reviews";
+import { MessageCard } from "@/components/sections/MessageCard";
+import { AnimatedCounter, StaggerItem, StaggerList } from "@/components/ui/MotionPrimitives";
+import { messageNote, studentMessages } from "@/data/messages";
+import { highlights } from "@/data/reviews";
 import { site } from "@/data/site";
 import { meta } from "@/lib/meta";
 
-export const metadata = meta("/reviews", "Reviews", "Student feedback, stories and ratings for Skylark Computer, Nigdi.");
+export const metadata = meta("/reviews", "Reviews", "What students of Skylark Computer, Nigdi, Pune wrote to their teacher after placements in Birlasoft, Capgemini and more, with her replies.");
 
 export default function ReviewsPage() {
   return (
     <>
       <section className="border-b border-line py-14 md:py-20">
-        <div className="wrap grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
+        <div className="wrap">
           <div className="min-w-0">
             <h1 className="h-hero">What students <span className="accent">say about us.</span></h1>
-            <p className="mt-5 max-w-xl">Ratings, written feedback and student journeys in one place. You can also sit in a demo class and ask the students next to you.</p>
+            <p className="mt-5 max-w-xl">Real messages from our students, in one place. You can also sit in a demo class and ask the students next to you.</p>
             <dl className="mt-7 flex flex-wrap gap-8">
               <div className="flex flex-col-reverse"><dt className="text-sm text-muted">Candidates trained</dt><dd className="font-display text-3xl font-bold text-ink"><AnimatedCounter value={10000} suffix="+" /></dd></div>
               <div className="flex flex-col-reverse"><dt className="text-sm text-muted">Years of teaching</dt><dd className="font-display text-3xl font-bold text-ink"><AnimatedCounter value={new Date().getFullYear() - site.established} suffix="+" /></dd></div>
@@ -26,34 +25,15 @@ export default function ReviewsPage() {
             </dl>
             <a className="link mt-5 inline-block text-sm" href={site.googleReviewUrl || site.googleSearch} target="_blank" rel="noopener noreferrer">{site.googleReviewUrl ? "Leave a Google review" : "Find us on Google"}</a>
           </div>
-          <SectionReveal className="min-w-0 rounded-lg border border-line border-t-2 border-t-accent bg-card p-6">
-            <p className="font-display text-5xl font-bold text-ink">{site.googleRating}<span className="text-2xl text-muted">/5</span></p>
-            <p className="text-sm text-muted">Overall student rating <span aria-hidden className="text-accent">★★★★★</span></p>
-            <ul className="mt-4 space-y-2">
-              {ratingBars.map(([star, pct]) => (
-                <li key={star} className="grid grid-cols-[3.5rem_1fr_3rem] items-center gap-3 font-mono text-xs">
-                  <span>{star} star</span>
-                  <span aria-hidden className="h-2 overflow-hidden rounded-full bg-line"><span className="block h-full bg-accent" style={{ width: `${pct}%` }} /></span>
-                  <span className="text-right">{pct}%</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-[13px] text-muted">The split by star is illustrative.</p>
-          </SectionReveal>
         </div>
       </section>
 
       <section className="section">
         <div className="wrap">
-          <SectionTitle before="Reviews by" focus="course." intro="These are sample reviews that show how the wall works. They are not real students' words." />
-          <div className="mt-8"><ReviewWall /></div>
-        </div>
-      </section>
-
-      <section className="section border-y border-line bg-band">
-        <div className="wrap">
-          <SectionTitle before="Student" focus="stories." intro="Sample journeys, ready for recorded interviews." />
-          <VideoGallery items={[...stories.map((s) => ({ title: `Sample story: ${s.title}`, photo: s.photo, note: s.summary })), { title: "Sample story: From SQL basics to tuning queries", photo: "/photos/mysql.jpg", note: "A student learns to read execution plans and explain an index." }]} />
+          <SectionTitle before="Messages from our" focus="students." intro={messageNote} />
+          <StaggerList className="mt-8 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {studentMessages.map((m) => <StaggerItem key={m.name} className="card min-w-0 p-5"><MessageCard m={m} /></StaggerItem>)}
+          </StaggerList>
         </div>
       </section>
 

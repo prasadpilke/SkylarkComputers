@@ -11,8 +11,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Skylark Computer | Programming classes in Nigdi, Pune since 2007", template: "%s | Skylark Computer" },
-  description: "Java, C++, Python and BI, web, Angular, Android and MySQL courses with communication training and a domain internship in Nigdi, Pune.",
+  title: { default: "Programming, C++, DSA and Java Classes in Nigdi, Pune | Skylark Computer", template: "%s | Skylark Computer" },
+  description: "C++, DSA, Java, Python, web, Android and SQL classes in Nigdi, near Akurdi, Pimpri-Chinchwad. Communication training and a domain internship included.",
 };
 
 export const viewport: Viewport = {
@@ -27,7 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-IN" data-scroll-behavior="smooth" className={`dark ${outfit.variable} ${jakarta.variable} ${mono.variable} ${playfair.variable}`}>
       <body>
         <JsonLd data={{
-          "@context": "https://schema.org", "@type": "EducationalOrganization", name: site.name, url: site.url,
+          "@context": "https://schema.org", "@type": ["EducationalOrganization", "LocalBusiness"], name: site.name, url: site.url,
+          image: `${site.url}/opengraph-image`, hasMap: site.googleSearch, openingHours: "Mo-Sa 08:00-20:00",
+          areaServed: ["Nigdi", "Akurdi", "Pimpri-Chinchwad", "Pune"],
           foundingDate: String(site.established), telephone: site.phone, email: site.email,
           address: { "@type": "PostalAddress", streetAddress: site.street, addressLocality: site.city, addressRegion: "Maharashtra", postalCode: site.postalCode, addressCountry: "IN" },
         }} />

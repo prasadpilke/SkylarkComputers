@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { courses } from "../src/data/courses";
+import { studentMessages } from "../src/data/messages";
 
 // Runs against the production build.
 const routes = ["/", "/courses", ...courses.map((c) => `/courses/${c.slug}`), "/internships", "/placements", "/reviews", "/about", "/contact", "/privacy", "/terms", "/refund", "/placement-support"];
@@ -222,7 +223,7 @@ test("placements: wall filters, records, carousel and FAQ work", async ({ page }
   await expect(page.getByText(/Showing 1 of 1 records for 2024/)).toBeVisible();
 
   await page.getByRole("button", { name: "Next reviews" }).click();
-  await expect(page.getByText("I was asked to dry run a loop")).toBeVisible();
+  await expect(page.getByText(studentMessages[2].message)).toBeVisible();
 
   await page.getByRole("button", { name: "Show all questions" }).click();
   await page.getByRole("button", { name: "Is a job guaranteed?" }).click();
@@ -265,10 +266,9 @@ test("track finder, internship tabs, review filter and syllabus toggle work", as
     await expect(page.getByRole("link", { name: "View the matching course" })).toHaveAttribute("href", "/courses/mysql-database-mastery", { timeout: 2000 });
   }).toPass();
   await page.goto("/reviews");
-  await expect(async () => {
-    await page.getByRole("button", { name: "Database Engineering" }).click();
-    await expect(page.getByText("2 sample reviews")).toBeVisible({ timeout: 2000 });
-  }).toPass();
+  await expect(page.getByText("Reply from Madhavi Ma'am")).toHaveCount(studentMessages.filter((m) => m.reply).length);
+  for (const m of studentMessages) await expect(page.getByText(m.name, { exact: true })).toBeVisible();
+  await expect(page.getByText(/sample review/i)).toHaveCount(0);
   await page.goto("/courses/javascript-react");
   const modules = page.locator("main button[aria-expanded]").filter({ hasText: "MOD-" });
   await expect(async () => {
