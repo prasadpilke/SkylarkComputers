@@ -1,3 +1,4 @@
+import { courses } from "@/data/courses";
 import { stats } from "@/data/home";
 import { site } from "@/data/site";
 import { FormButton } from "../forms/FormButton";
@@ -9,7 +10,7 @@ export function Stats() {
       <div className="wrap">
         <SectionReveal className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5 rounded-sm border border-line border-t-2 border-t-accent bg-card px-5 py-6 shadow-2xl sm:px-8">
           <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 md:grid-cols-5">
-            {stats(new Date().getFullYear() - site.established, site.partners, site.tracks).map((s) => (
+            {stats(new Date().getFullYear() - site.established, site.partners, courses.length).map((s) => (
               <div key={s.label} className="flex min-w-0 flex-col-reverse">
                 <dt className="label">{s.label}</dt>
                 <dd className="font-display text-3xl font-bold text-ink"><AnimatedCounter value={s.value} suffix={s.suffix} /></dd>

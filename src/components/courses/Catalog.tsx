@@ -4,10 +4,10 @@ import { useState } from "react";
 import { CourseExplorer } from "../home/CourseExplorer";
 
 const goals = [
-  { title: "Start from zero", text: "First code, logic and dry runs.", slugs: ["logic-building-cpp", "core-java-fundamentals", "python-automation", "mysql-database-mastery"] },
-  { title: "Get a developer role", text: "Java, Spring Boot and coding rounds.", slugs: ["oops-enterprise-java", "full-stack-java-developer", "spring-boot-backend-api", "data-structures-algorithms"] },
-  { title: "Work with data", text: "Python, dashboards and SQL.", slugs: ["python-bi-analytics", "power-bi-tableau", "python-automation", "mysql-database-mastery", "sql-optimization-schema"] },
-  { title: "Build websites and apps", text: "Web front ends and Android.", slugs: ["full-stack-web-development", "javascript-react", "frontend-angular", "android-app-development", "android-firebase-rest"] },
+  { title: "Start from zero", text: "First code, logic and dry runs.", slugs: ["logic-building", "dsa-with-c", "database"] },
+  { title: "Crack coding rounds", text: "Data structures in your language.", slugs: ["dsa-with-c", "dsa-with-cpp", "dsa-with-java", "dsa-with-python"] },
+  { title: "Work with data", text: "Analytics, data science and AI/ML.", slugs: ["data-science", "data-analytics", "ai-ml", "database"] },
+  { title: "Build websites and apps", text: "Full-stack, Android and IoT.", slugs: ["full-stack-java", "full-stack-python", "full-stack-web-development", "android", "iot"] },
 ];
 
 export function Catalog() {

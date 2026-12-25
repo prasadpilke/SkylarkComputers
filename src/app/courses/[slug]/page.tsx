@@ -56,7 +56,7 @@ export default async function CoursePage({ params }: Params) {
 
       <div className="wrap grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <aside aria-label="Enrol" className="min-w-0 lg:order-2">
-          <div className="rounded-lg border border-line border-t-2 border-t-accent bg-card p-5 lg:sticky lg:top-24">
+          <div className="rounded-lg border border-line border-t-2 border-t-accent bg-card p-5 lg:sticky lg:top-28">
             <p className="font-display text-lg font-semibold text-ink">{course.covers}</p>
             <div className="mt-4 grid gap-3">
               <FormButton {...syllabus} label={<><Download aria-hidden size={15} /> Download Full Syllabus</>} />
@@ -110,12 +110,14 @@ export default async function CoursePage({ params }: Params) {
             <ul className="mt-6 grid gap-4 sm:grid-cols-2">{careerPack.map(([t, text]) => <li key={t} className="card p-5"><h3 className="text-lg font-semibold">{t}</h3><p className="mt-1 text-sm">{text}</p></li>)}</ul>
           </SectionReveal>
 
+          <div id="batches" className="scroll-mt-28">
           <SectionReveal>
             <Heading title={<>Job roles and <span className="accent">batch timings</span></>} />
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">{course.targetJobRoles.map((r) => <li key={r} className="border-b border-accent font-semibold text-ink">{r}</li>)}</ul>
             <p className="mt-4 text-sm text-muted">These are roles to apply for, not promised jobs. Timings are indicative and confirmed at the demo.</p>
             <div className="mt-4"><Table caption="Batch timings" head={["Batch", "Days", "Time", "Demo"]} rows={course.batchSchedule.map((b) => [b.batch, b.days, b.time, <FormButton key="d" formType="demo" defaultCourse={course.slug} label="Reserve Demo" title={`Demo: ${b.batch}`} className="btn btn-quiet !px-3" />])} /></div>
           </SectionReveal>
+          </div>
 
           <SectionReveal>
             <Heading title={<>Course <span className="accent">questions</span></>} />

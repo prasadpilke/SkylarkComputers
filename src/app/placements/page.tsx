@@ -42,7 +42,7 @@ export default function PlacementsPage() {
             <p className="rise mt-3 max-w-xl">When you are eligible, openings reach your email and shortlisted students attend selection drives. We help you prepare and apply. The employer decides.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#placement-wall" className="btn border-champagne bg-champagne text-abyss hover:brightness-110">See placed students ↓</a>
-              <FormButton formType="enquiry" label="Talk to our placement team" title="Talk to our placement team" className="btn border-champagne text-white hover:bg-white/10" />
+              <FormButton formType="callback" topic="placement-team" label="Talk to our placement team" title="Talk to our placement team" className="btn border-champagne text-white hover:bg-white/10" />
             </div>
           </div>
           <SectionReveal className="min-w-0 rounded-2xl border border-[#c89b3c]/30 bg-[#0c1b3a]/90 p-5 sm:p-6">
@@ -109,7 +109,7 @@ export default function PlacementsPage() {
           <SectionTitle center eyebrow="What we provide" before="The Skylark" focus="Placement Assistance" after=" Program." />
           <StaggerList className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {program.map(([title, text], i) => (
-              <StaggerItem key={title} className="rounded-xl border border-line bg-card p-5">
+              <StaggerItem key={title} className="card rounded-xl p-5">
                 <h3 className="h-card"><span className="accent">{i + 1}.</span> {title}</h3>
                 <p className="mt-2 text-sm">{text}</p>
               </StaggerItem>
@@ -174,7 +174,7 @@ export default function PlacementsPage() {
             </ul>
           </div>
           <StaggerList className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {support.map(([title, text]) => <StaggerItem key={title} className="rounded-xl border border-line bg-card p-5"><h3 className="h-card">{title}</h3><p className="mt-2 text-sm">{text}</p></StaggerItem>)}
+            {support.map(([title, text]) => <StaggerItem key={title} className="card rounded-xl p-5"><h3 className="h-card">{title}</h3><p className="mt-2 text-sm">{text}</p></StaggerItem>)}
           </StaggerList>
         </div>
       </section>

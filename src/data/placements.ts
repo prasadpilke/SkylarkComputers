@@ -1,11 +1,9 @@
+import { companies } from "./companies";
+
 // Placement page data.
 // EVERY student, record, story and review below is a made-up SAMPLE that shows the layout.
 // The page labels them as samples. Replace with real, permitted details and set sample: false.
 
-export const companies = [
-  ["TCS", "tcs"], ["Infosys", "infosys"], ["Capgemini", "capgemini"], ["Persistent", "persistent"], ["Cognizant", "cognizant"], ["Wipro", "wipro"],
-  ["Accenture", "accenture"], ["Tech Mahindra", "techmahindra"], ["LTIMindtree", "ltimindtree"], ["KPIT", "kpit"], ["Cybage", "cybage"], ["Zensar", "zensar"],
-].map(([name, id]) => ({ name, src: `/logos/${id}.svg` }));
 export const logoFor = (name: string) => companies.find((c) => c.name === name)!.src;
 
 export const tracks = ["Software Development", "Java & Spring Boot", "Python & BI Analytics", "Web & Mobile", "Database & SQL"] as const;
@@ -16,15 +14,15 @@ export type Placed = { id: number; name: string; role: string; company: string; 
 const rows: [string, string, string, string, number][] = [
   ["Aarav Deshmukh", "Java Developer", "Persistent", "Dec 2026", 1], ["Snehal Kulkarni", "Data Analyst", "Capgemini", "Dec 2026", 2],
   ["Rohan Patil", "Software Engineer", "Infosys", "Dec 2026", 0], ["Priya Sharma", "React Developer", "Cognizant", "Dec 2026", 3],
-  ["Omkar Joshi", "SQL Developer", "TCS", "Dec 2026", 4], ["Neha Verma", "Angular Developer", "LTIMindtree", "Dec 2026", 3],
-  ["Siddharth Pawar", "Android Developer", "KPIT", "Nov 2026", 3], ["Ananya Deshpande", "BI Analyst Trainee", "Accenture", "Nov 2026", 2],
-  ["Tejas Jadhav", "Programmer Analyst", "Cybage", "Nov 2026", 0], ["Pooja Shinde", "Spring Boot Developer", "Tech Mahindra", "Nov 2026", 1],
-  ["Akash More", "Database Associate", "Wipro", "Nov 2026", 4], ["Rutuja Gaikwad", "Associate Software Engineer", "Zensar", "Nov 2026", 0],
+  ["Omkar Joshi", "SQL Developer", "TCS", "Dec 2026", 4], ["Neha Verma", "Web Developer", "Mindtree", "Dec 2026", 3],
+  ["Siddharth Pawar", "Android Developer", "Calsoft", "Nov 2026", 3], ["Ananya Deshpande", "BI Analyst Trainee", "Accenture", "Nov 2026", 2],
+  ["Tejas Jadhav", "Programmer Analyst", "Atos", "Nov 2026", 0], ["Pooja Shinde", "Spring Boot Developer", "Tech Mahindra", "Nov 2026", 1],
+  ["Akash More", "Database Associate", "Wipro", "Nov 2026", 4], ["Rutuja Gaikwad", "Associate Software Engineer", "Yardi", "Nov 2026", 0],
   ["Saurabh Kale", "Backend Developer", "TCS", "Oct 2026", 1], ["Vaishnavi Bhosale", "Python Developer", "Infosys", "Oct 2026", 2],
   ["Kunal Chavan", "Web Developer", "Persistent", "Oct 2026", 3], ["Shruti Mane", "Test Automation Trainee", "Capgemini", "Oct 2026", 0],
   ["Nikhil Sawant", "Java Trainee", "Cognizant", "Oct 2026", 1], ["Sakshi Thorat", "MIS Analyst", "Wipro", "Oct 2026", 4],
-  ["Pratik Gore", "Software Developer", "KPIT", "Sep 2026", 0], ["Mrunal Kadam", "Data Visualization Associate", "LTIMindtree", "Aug 2026", 2],
-  ["Yash Salunkhe", "Mobile App Trainee", "Cybage", "Jul 2026", 3], ["Isha Phadke", "Java Developer", "Zensar", "Jun 2026", 1],
+  ["Pratik Gore", "Software Developer", "Calsoft", "Sep 2026", 0], ["Mrunal Kadam", "Data Visualization Associate", "Mindtree", "Aug 2026", 2],
+  ["Yash Salunkhe", "Mobile App Trainee", "Atos", "Jul 2026", 3], ["Isha Phadke", "Java Developer", "Yardi", "Jun 2026", 1],
   ["Harshal Wagh", "Junior DBA", "Accenture", "May 2026", 4], ["Gauri Nikam", "Front-end Developer", "Tech Mahindra", "Apr 2026", 3],
   ["Aditya Kulat", "Programmer Analyst", "TCS", "Mar 2026", 0], ["Manasi Dange", "Python Developer", "Persistent", "Mar 2026", 2],
 ];
@@ -82,9 +80,9 @@ export const policy = [
 ];
 
 export const stories = [
-  { title: "From dry runs to a full-stack Java offer", company: "Persistent", course: "full-stack-java-developer", photo: "/photos/pair.jpg", summary: "A fresher who froze in coding rounds practises on the board until the steps come first and the code follows.", points: ["Weekly mock rounds", "One complete web app to show", "Trainer notes after each try"] },
-  { title: "A commerce graduate moves into analytics", company: "Capgemini", course: "python-bi-analytics", photo: "/photos/data.jpg", summary: "Spreadsheet habits become Python scripts and a Power BI dashboard that answers a real question.", points: ["Started with no code", "Three portfolio dashboards", "Practised explaining findings"] },
-  { title: "C++ logic first, then React", company: "Infosys", course: "logic-building-cpp", photo: "/photos/team.jpg", summary: "A student builds problem-solving habits in C++ and carries them into front-end work.", points: ["Timed practice", "A React project with tests", "Group discussion practice"] },
+  { title: "From dry runs to a full-stack Java offer", company: "Persistent", course: "full-stack-java", photo: "/photos/pair.jpg", summary: "A fresher who froze in coding rounds practises on the board until the steps come first and the code follows.", points: ["Weekly mock rounds", "One complete web app to show", "Trainer notes after each try"] },
+  { title: "A commerce graduate moves into analytics", company: "Capgemini", course: "data-analytics", photo: "/photos/data.jpg", summary: "Spreadsheet habits become Python scripts and a Power BI dashboard that answers a real question.", points: ["Started with no code", "Three portfolio dashboards", "Practised explaining findings"] },
+  { title: "C++ logic first, then React", company: "Infosys", course: "dsa-with-cpp", photo: "/photos/team.jpg", summary: "A student builds problem-solving habits in C++ and carries them into front-end work.", points: ["Timed practice", "A React project with tests", "Group discussion practice"] },
 ].map((s) => ({ ...s, sample: true }));
 
 export const team = [

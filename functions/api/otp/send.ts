@@ -1,4 +1,4 @@
 import { handleOtpSend } from "../../../server/handlers";
-import { send } from "../../../server/smtp";
+import { sendMail } from "../../../server/mail";
 
-export const onRequestPost: PagesFunction = ({ request, env }) => handleOtpSend(request as unknown as Request, env, send) as never;
+export const onRequest: PagesFunction = ({ request, env }) => handleOtpSend(request as unknown as Request, env, sendMail) as never;

@@ -4,7 +4,7 @@ import { site } from "@/data/site";
 export const dynamic = "force-static";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Skylark Computer, programming classes in Nigdi, Pune since 2007";
+export const alt = "Skylark Computer, programming classes in Nigdi, Pune since 2008";
 
 export default function Image() {
   return new ImageResponse(

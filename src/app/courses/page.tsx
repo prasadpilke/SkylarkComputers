@@ -8,8 +8,8 @@ export const metadata = meta("/courses", "All Courses", "Programming, software, 
 
 const matrix: [string, string, string, string, string][] = [
   ["Languages", "C++, Java", "Python", "HTML, CSS, JavaScript, TypeScript, Java", "SQL"],
-  ["Frameworks", "Spring, Spring Boot", "pandas, NumPy", "React, Angular, Android", "Stored programs"],
-  ["Tools", "GCC, IntelliJ IDEA, Maven", "Power BI, Tableau, Jupyter", "VS Code, Android Studio, Git", "MySQL CLI, mysqldump"],
+  ["Frameworks", "Spring, Spring Boot", "pandas, NumPy", "React, Django, Android", "Stored programs"],
+  ["Tools", "GCC, IntelliJ IDEA, Maven", "Power BI, Jupyter, TensorFlow", "VS Code, Android Studio, Git", "MySQL CLI, mysqldump"],
 ];
 
 const communication = [
@@ -24,7 +24,7 @@ export default function CoursesPage() {
     <>
       <section className="border-b border-line py-12 md:py-16">
         <div className="wrap">
-          <p className="label mb-3">16 courses in 6 domains</p>
+          <p className="label mb-3">14 courses in 4 domains</p>
           <h1 className="h-hero max-w-3xl">Choose a course <span className="accent">without guessing.</span></h1>
           <p className="mt-4 max-w-2xl">Pick a goal to narrow the list, or browse by domain. Every course includes communication training and a domain internship.</p>
         </div>
@@ -41,7 +41,7 @@ export default function CoursesPage() {
           <Heading title={<>Three tracks <span className="accent">compared</span></>} />
           <div className="mt-8">
             <Table caption="Three tracks compared" head={["", "Foundation", "Full-Stack Career", "Analytics"]} rows={[
-              ["First course", "Logic Building with C++", "Full-Stack Java Developer Program", "Python & BI Analytics Suite"],
+              ["First course", "Logic Building", "Full-Stack Java", "Data Analytics"],
               ["You spend your day", "Tracing and writing small programs", "Connecting screens, services and tables", "Cleaning data and explaining it"],
               ["Interviews tend to test", "Logic, loops, arrays", "OOPs, SQL, a project walk-through", "SQL, Excel, case questions"],
               ["Suits you if", "You are new to code", "You want to build whole products", "You like finding reasons in numbers"],

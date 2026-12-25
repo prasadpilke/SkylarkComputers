@@ -5,21 +5,23 @@ import { useEffect, useRef, useState } from "react";
 import { courses } from "@/data/courses";
 import { site } from "@/data/site";
 import type { FormType } from "@/lib/schema";
+import { forgetStudent, savedStudent, saveStudent, startDownload } from "@/lib/student";
 import { CustomSelect } from "../ui/CustomSelect";
 
 export const SENT_KEY = "skylark:sent";
-const REMEMBER_KEY = "skylark:visitor";
 const timingOptions = ["Morning (8 AM to 12 PM)", "Afternoon (12 PM to 4 PM)", "Evening (4 PM to 8 PM)", "Weekend"].map((v) => ({ value: v, label: v }));
 const modeOptions = ["Classroom in Nigdi", "Live hybrid (online)"].map((v) => ({ value: v, label: v }));
 const courseOptions = courses.map((c) => ({ value: c.slug, label: c.title }));
 
-async function post(url: string, body: unknown): Promise<{ ok: boolean; error?: string; token?: string; downloadToken?: string; retryAfter?: number }> {
+type Reply = { ok: boolean; status: number; error?: string; token?: string; retryAfter?: number };
+
+async function post(url: string, body: unknown): Promise<Reply> {
   try {
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await res.json().catch(() => ({}));
-    return { ...data, ok: res.ok, error: res.ok ? undefined : (data.error ?? "Something went wrong. Please try again."), retryAfter: Number(res.headers.get("retry-after")) || undefined };
+    return { token: data.token, ok: res.ok, status: res.status, error: res.ok ? undefined : (data.error ?? "Something went wrong. Please try again."), retryAfter: Number(res.headers.get("retry-after")) || undefined };
   } catch {
-    return { ok: false, error: "No connection. Check your network and try again." };
+    return { ok: false, status: 0, error: "No connection. Check your network and try again." };
   }
 }
 
@@ -31,42 +33,33 @@ export function ContactFallback() {
   );
 }
 
-function download(slug: string, token: string) {
-  const a = document.createElement("a");
-  a.href = `/api/syllabus/${slug}?token=${encodeURIComponent(token)}`;
-  a.download = `skylark-${slug}-syllabus.pdf`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
-export function LeadFlow({ formType, submitLabel = "Send OTP to Email", defaultCourse = "", messageLabel = "Message (optional)", preferences }: {
+export function LeadFlow({ formType, submitLabel = "Send OTP", defaultCourse = "", messageLabel = "Message (optional)", preferences, topic, downloaded }: {
   formType: FormType; submitLabel?: string; defaultCourse?: string; messageLabel?: string; preferences?: boolean;
+  /** Added to the page address we store, when one page has forms for different things. */
+  topic?: string;
+  /** The syllabus is already downloading for a student who verified earlier, so start at the last step. */
+  downloaded?: boolean;
 }) {
-  const [v, setV] = useState({ name: "", mobile: "", email: "", course: defaultCourse, message: "", consent: false, website_url: "", timing: "", mode: "" });
-  const [step, setStep] = useState<"details" | "code" | "done">("details");
-  const [token, setToken] = useState("");
+  const [v, setV] = useState({ name: "", mobile: "", email: "", course: defaultCourse, message: "", consent: false, website_url: "", batchPreference: "", learningMode: "" });
+  const [step, setStep] = useState<"details" | "code" | "done">(downloaded ? "done" : "details");
+  const [known, setKnown] = useState(""); // the email verified earlier on this device
+  const [sent, setSent] = useState({ token: "", to: "" });
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
-  const [downloadToken, setDownloadToken] = useState("");
   const codeRef = useRef<HTMLInputElement>(null);
+  const working = useRef(false); // stops a double tap before the button is disabled
 
-  // Convenience only: prefill from earlier in this tab. It never grants access.
   useEffect(() => {
     const t = window.setTimeout(() => {
-      try {
-        const saved = JSON.parse(sessionStorage.getItem(REMEMBER_KEY) ?? "null");
-        if (saved) setV((c) => (c.name || c.mobile || c.email ? c : { ...c, ...saved }));
-      } catch {}
+      const student = savedStudent();
+      if (!student) return;
+      setKnown(student.email);
+      setV((c) => (c.name || c.mobile || c.email ? c : { ...c, name: student.name, mobile: student.mobile, email: student.email }));
     });
     return () => window.clearTimeout(t);
   }, []);
-
-  useEffect(() => {
-    if (step === "code") codeRef.current?.focus();
-  }, [step]);
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -74,48 +67,93 @@ export function LeadFlow({ formType, submitLabel = "Send OTP to Email", defaultC
     return () => window.clearTimeout(t);
   }, [wait]);
 
+  useEffect(() => {
+    if (step === "code") codeRef.current?.focus();
+  }, [step]);
+
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV((c) => ({ ...c, [k]: e.target.value }));
 
+  const syllabus = formType === "syllabus";
+  const email = v.email.trim().toLowerCase();
+  const verified = !!known && known === email;
+  const to = `${email} ${v.mobile.trim()}`; // a code belongs to one email and mobile
+
   async function sendCode() {
-    setError("");
-    const { detailsSchema } = await import("@/lib/schema");
-    const check = detailsSchema.safeParse({ ...v, formType });
-    if (!check.success) return setError(check.error.issues[0].message);
-    setBusy(true);
     const res = await post("/api/otp/send", { ...v, formType });
-    setBusy(false);
     if (!res.ok) {
-      if (res.retryAfter && res.retryAfter <= 60) setWait(res.retryAfter);
+      if (res.status === 429 && res.retryAfter && res.retryAfter <= 60) setWait(res.retryAfter);
       return setError(res.error!);
     }
-    setToken(res.token!);
+    setSent({ token: res.token!, to });
     setOtp("");
     setWait(45);
     setStep("code");
   }
 
-  async function verify() {
-    setError("");
-    if (otp.length !== 6) return setError("Enter the 6-digit code");
-    setBusy(true);
-    const syllabus = formType === "syllabus";
-    const res = await post(syllabus ? "/api/syllabus-lead" : "/api/enquiry", { ...v, formType, token, otp });
-    setBusy(false);
-    if (!res.ok) return setError(res.error!);
+  /** Returns false when the server does not know this student any more and a code is needed. */
+  async function send(proof: { token: string; otp: string }): Promise<boolean> {
+    const res = await post(syllabus ? "/api/syllabus-lead" : "/api/enquiry", { ...v, ...proof, formType, pageSource: window.location.pathname + (topic ? `#${topic}` : "") });
+    if (res.status === 401) return false;
+    if (!res.ok) {
+      setError(res.error!);
+      return true;
+    }
     try {
       sessionStorage.setItem(SENT_KEY, "1");
-      sessionStorage.setItem(REMEMBER_KEY, JSON.stringify({ name: v.name, mobile: v.mobile, email: v.email }));
     } catch {}
-    if (syllabus && res.downloadToken) {
-      setDownloadToken(res.downloadToken);
-      download(v.course, res.downloadToken);
-    }
+    saveStudent({ name: v.name.trim(), mobile: v.mobile.trim(), email });
+    setKnown(email);
+    if (syllabus) startDownload(v.course);
     setStep("done");
+    return true;
+  }
+
+  /** For the next person on a shared computer. */
+  function forget() {
+    forgetStudent();
+    setKnown("");
+    setV((c) => ({ ...c, name: "", mobile: "", email: "" }));
+  }
+
+  function startAgain() {
+    if (syllabus) forget();
+    setV((c) => ({ ...c, message: "", consent: false }));
+    setError("");
+    setStep("details");
+  }
+
+  async function submitDetails() {
+    const { detailsSchema } = await import("@/lib/schema");
+    const check = detailsSchema.safeParse({ ...v, formType });
+    if (!check.success) return setError(check.error.issues[0].message);
+    if (verified) {
+      if (await send({ token: "", otp: "" })) return;
+      forgetStudent();
+      setKnown("");
+    }
+    if (sent.to === to && wait > 0) return setStep("code"); // the last code still works
+    await sendCode();
+  }
+
+  async function submitCode() {
+    if (otp.length !== 6) return setError("Enter the 6-digit code");
+    if (!(await send({ token: sent.token, otp }))) setError("Please ask for a new code.");
+  }
+
+  async function run(action: () => Promise<void>) {
+    if (working.current) return;
+    working.current = true;
+    setBusy(true);
+    setError("");
+    await action().finally(() => {
+      working.current = false;
+      setBusy(false);
+    });
   }
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!busy) void (step === "code" ? verify() : sendCode());
+    void run(step === "code" ? submitCode : submitDetails);
   };
 
   const alert = (
@@ -127,9 +165,12 @@ export function LeadFlow({ formType, submitLabel = "Send OTP to Email", defaultC
   if (step === "done") {
     return (
       <div role="status" className="border-l-2 border-ok pl-4">
-        <p className="font-semibold text-ink">Email verified. Your request has reached us.</p>
-        <p className="mt-1 text-sm">{formType === "syllabus" ? "Your syllabus is downloading." : "We will call your mobile number to confirm."}</p>
-        {downloadToken && <button type="button" className="btn btn-quiet mt-3" onClick={() => download(v.course, downloadToken)}>Download again</button>}
+        <p className="font-semibold text-ink">{syllabus ? "Your syllabus is downloading." : "Your request has reached us."}</p>
+        <p className="mt-1 text-sm">{syllabus ? "Your email is verified, so you can now download any course syllabus without a code." : "We will call you on the mobile number you gave."}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          {syllabus && <button type="button" className="btn btn-quiet" onClick={() => startDownload(v.course)}>Download again</button>}
+          <button type="button" className="link cursor-pointer" onClick={startAgain}>{syllabus ? "Use a different email" : "Send another enquiry"}</button>
+        </div>
       </div>
     );
   }
@@ -137,18 +178,16 @@ export function LeadFlow({ formType, submitLabel = "Send OTP to Email", defaultC
   if (step === "code") {
     return (
       <form onSubmit={submit} noValidate className="form-compact grid gap-3">
-        <p className="text-sm" role="status">We emailed a 6-digit code to <strong className="break-all text-ink">{v.email}</strong>. It works for 5 minutes.</p>
+        <p className="text-sm" role="status">We emailed a 6-digit code to <strong className="break-all text-ink">{email}</strong>. Not there? Check your spam folder.</p>
         <label className="block">
           <span className="mb-1 block text-[13px] font-semibold text-ink">Email code</span>
           <input ref={codeRef} className="field !text-xl font-mono tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} />
         </label>
         {alert}
-        <button type="submit" disabled={busy} className="btn btn-primary">{busy ? "Checking..." : "Verify & Submit"}</button>
+        <button type="submit" disabled={busy} className="btn btn-primary">{busy ? "Please wait..." : "Verify & Submit"}</button>
         <div className="flex flex-wrap justify-between gap-3 text-sm">
-          <button type="button" className="link cursor-pointer" onClick={() => { setStep("details"); setError(""); }}>Change email or details</button>
-          <button type="button" className="link cursor-pointer disabled:cursor-default disabled:no-underline disabled:opacity-70" disabled={wait > 0 || busy} onClick={sendCode}>
-            {wait > 0 ? `Resend in ${wait}s` : "Resend code"}
-          </button>
+          <button type="button" className="link cursor-pointer" disabled={busy} onClick={() => { setStep("details"); setError(""); }}>Change email or mobile</button>
+          <button type="button" className="link cursor-pointer disabled:cursor-default disabled:no-underline disabled:opacity-70" disabled={wait > 0 || busy} onClick={() => void run(sendCode)}>{wait > 0 ? `Resend OTP in ${wait}s` : "Resend OTP"}</button>
         </div>
       </form>
     );
@@ -157,15 +196,16 @@ export function LeadFlow({ formType, submitLabel = "Send OTP to Email", defaultC
   const span = "sm:col-span-2";
   return (
     <form onSubmit={submit} noValidate className="form-compact grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div aria-hidden className="absolute h-0 w-0 overflow-hidden"><input name="website_url" tabIndex={-1} autoComplete="off" value={v.website_url} onChange={set("website_url")} /></div>
+      {/* A trap for bots. Read-only, so a browser or password manager never fills it for a real visitor. */}
+      <div aria-hidden className="absolute h-0 w-0 overflow-hidden"><input name="website_url" tabIndex={-1} autoComplete="off" readOnly value={v.website_url} onChange={set("website_url")} /></div>
       <label className="block min-w-0"><span className="mb-1 block text-[13px] font-semibold text-ink">Full name</span><input className="field" autoComplete="name" maxLength={60} value={v.name} onChange={set("name")} required /></label>
       <label className="block min-w-0"><span className="mb-1 block text-[13px] font-semibold text-ink">Mobile number</span><input className="field" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="10 digits" value={v.mobile} onChange={set("mobile")} required /></label>
       <label className={`block min-w-0 ${span}`}><span className="mb-1 block text-[13px] font-semibold text-ink">Email</span><input className="field" type="email" autoComplete="email" maxLength={120} value={v.email} onChange={set("email")} required /></label>
       <div className={`min-w-0 ${span}`}><CustomSelect label="Course" options={courseOptions} value={v.course} onChange={(course) => setV((c) => ({ ...c, course }))} placeholder="Choose a course" /></div>
       {preferences && (
         <>
-          <CustomSelect label="Preferred timing" options={timingOptions} value={v.timing} onChange={(timing) => setV((c) => ({ ...c, timing }))} placeholder="Any time" />
-          <CustomSelect label="Learning mode" options={modeOptions} value={v.mode} onChange={(mode) => setV((c) => ({ ...c, mode }))} placeholder="Either" />
+          <CustomSelect label="Preferred timing" options={timingOptions} value={v.batchPreference} onChange={(batchPreference) => setV((c) => ({ ...c, batchPreference }))} placeholder="Any time" />
+          <CustomSelect label="Learning mode" options={modeOptions} value={v.learningMode} onChange={(learningMode) => setV((c) => ({ ...c, learningMode }))} placeholder="Either" />
         </>
       )}
       {formType !== "syllabus" && (
@@ -177,7 +217,12 @@ export function LeadFlow({ formType, submitLabel = "Send OTP to Email", defaultC
       </label>
       <div className={`grid gap-2 ${span}`}>
         {alert}
-        <button type="submit" disabled={busy || wait > 0} className="btn btn-primary">{busy ? "Sending..." : wait > 0 ? `Try again in ${wait}s` : submitLabel}</button>
+        <button type="submit" disabled={busy} className="btn btn-primary">{busy ? "Please wait..." : verified ? "Submit" : submitLabel}</button>
+        {verified && (
+          <p className="text-xs text-muted">
+            Your email is already verified, so no code is needed. <button type="button" className="link cursor-pointer" onClick={forget}>Not you?</button>
+          </p>
+        )}
       </div>
     </form>
   );

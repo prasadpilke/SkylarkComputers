@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
 import { courses } from "../src/data/courses";
 import { studentMessages } from "../src/data/messages";
+import { expect, OFFLINE, test, type Page } from "./offline";
 
 // Runs against the production build.
 const routes = ["/", "/courses", ...courses.map((c) => `/courses/${c.slug}`), "/internships", "/placements", "/reviews", "/about", "/contact", "/privacy", "/terms", "/refund", "/placement-support"];
@@ -67,8 +67,8 @@ test("mega menu works by keyboard", async ({ page }) => {
   }).toPass();
   await page.keyboard.press("Tab");
   await expect(page.locator("#mega-menu button").first()).toBeFocused();
-  await page.getByRole("button", { name: "Database Engineering" }).focus();
-  await expect(page.locator("#mega-menu a", { hasText: "SQL Query Optimization" })).toBeVisible();
+  await page.getByRole("button", { name: "Database, Mobile & IoT" }).focus();
+  await expect(page.locator("#mega-menu a", { hasText: "Database" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(trigger).toBeFocused();
@@ -88,10 +88,10 @@ test("CustomSelect works by keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await page.keyboard.press("Home");
   await page.keyboard.press("Enter");
-  await expect(box).toHaveText("Logic Building with C++");
-  await page.keyboard.type("front");
+  await expect(box).toHaveText("DSA with C");
+  await page.keyboard.type("iot");
   await page.keyboard.press("Enter");
-  await expect(box).toHaveText("Frontend Engineering with Angular");
+  await expect(box).toHaveText("IoT");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Escape");
   await expect(box).toHaveAttribute("aria-expanded", "false");
@@ -115,7 +115,7 @@ test.describe("reduced motion", () => {
 test("home: course filter, syllabus button, roadmap and dialogs work", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/");
-  const search = page.getByPlaceholder(/Search courses/);
+  const search = page.getByPlaceholder(/Filter courses/);
   await expect(async () => {
     await search.fill("");
     await search.fill("gradle");
@@ -178,22 +178,9 @@ test("pending claims never reach production", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Find us on Google" })).toBeVisible();
 });
 
-test("without credentials, production refuses politely with Call and WhatsApp", async ({ page }) => {
-  await page.goto("/contact");
-  const form = page.locator("main form");
-  await form.getByLabel("Full name").fill("Asha Test");
-  await form.getByLabel("Mobile number").fill("9812345678");
-  await form.getByLabel("Email", { exact: true }).fill("asha@example.com");
-  await form.getByRole("checkbox").check();
-  await form.getByRole("button", { name: "Send OTP to Email" }).click();
-  await expect(form.getByRole("alert")).toContainText("unavailable");
-  await expect(form.getByRole("alert").getByRole("link", { name: "WhatsApp" })).toBeVisible();
-  await expect(form.getByLabel("Full name")).toHaveValue("Asha Test");
-});
-
 test("every course in the menu has a working page", async ({ page, request }) => {
   await page.goto("/about");
-  expect(courses).toHaveLength(16);
+  expect(courses).toHaveLength(14);
   for (const c of courses) expect((await request.get(`/courses/${c.slug}`)).status(), c.slug).toBe(200);
 });
 
@@ -237,9 +224,24 @@ test("the header fits at laptop and tablet widths", async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/about");
     const header = page.locator("header");
-    expect(await header.evaluate((el) => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().height < 80)).toBeTruthy();
+    expect(await header.evaluate((el) => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().height < 100)).toBeTruthy();
     for (const link of await header.getByRole("navigation", { name: "Main" }).getByRole("link").all()) expect(await link.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe("nowrap");
   }
+});
+
+test("navbar search finds courses and batch timings", async ({ page }) => {
+  await page.goto("/about");
+  const search = page.locator("header").getByRole("searchbox", { name: "Search courses or batches" });
+  await expect(async () => {
+    await search.fill("");
+    await search.fill("iot");
+    await expect(page.locator("header").getByRole("link", { name: "IoT", exact: true })).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("header").getByRole("link", { name: "IoT", exact: true })).toHaveCount(0);
+  await search.fill("weekend");
+  await page.locator("header").getByRole("link", { name: /Weekend/ }).first().click();
+  await expect(page).toHaveURL(/\/courses\/.+#batches$/);
 });
 
 test("hero phrase rotates without moving the page", async ({ page }) => {
@@ -248,7 +250,7 @@ test("hero phrase rotates without moving the page", async ({ page }) => {
   const actions = page.getByRole("link", { name: "Explore IT Courses" });
   await page.waitForTimeout(1200);
   const before = (await actions.boundingBox())!.y;
-  await expect(page.locator("h1 span[aria-hidden] > span:not(.invisible)")).toHaveText("Enterprise Java & Spring.", { timeout: 6000 });
+  await expect(page.locator("h1 span[aria-hidden] > span:not(.invisible)")).toHaveText("DSA & Logic Building.", { timeout: 6000 });
   await page.waitForTimeout(600);
   expect((await actions.boundingBox())!.y).toBe(before);
 });
@@ -258,18 +260,18 @@ test("track finder, internship tabs, review filter and syllabus toggle work", as
   await page.goto("/courses");
   await expect(async () => {
     await page.getByRole("button", { name: /^Work with data/ }).click();
-    await expect(page.locator("#catalog article")).toHaveCount(5, { timeout: 2000 });
+    await expect(page.locator("#catalog article")).toHaveCount(4, { timeout: 2000 });
   }).toPass();
   await page.goto("/internships");
   await expect(async () => {
     await page.getByRole("tab", { name: "MySQL Database" }).click();
-    await expect(page.getByRole("link", { name: "View the matching course" })).toHaveAttribute("href", "/courses/mysql-database-mastery", { timeout: 2000 });
+    await expect(page.getByRole("link", { name: "View the matching course" })).toHaveAttribute("href", "/courses/database", { timeout: 2000 });
   }).toPass();
   await page.goto("/reviews");
   await expect(page.getByText("Reply from Madhavi Ma'am")).toHaveCount(studentMessages.filter((m) => m.reply).length);
   for (const m of studentMessages) await expect(page.getByText(m.name, { exact: true })).toBeVisible();
   await expect(page.getByText(/sample review/i)).toHaveCount(0);
-  await page.goto("/courses/javascript-react");
+  await page.goto("/courses/full-stack-web-development");
   const modules = page.locator("main button[aria-expanded]").filter({ hasText: "MOD-" });
   await expect(async () => {
     await page.getByRole("button", { name: "Expand All" }).click();
@@ -288,6 +290,14 @@ test("every course has complete data", () => {
     expect(c.faqs.length, c.slug).toBeGreaterThanOrEqual(4);
     for (const v of [c.longOverview, c.duration, c.thumbnail?.src, ...c.capstoneProjects.flatMap((p) => [p.features, p.deliverable]), ...c.faqs.map((f) => f.a)]) expect(v, c.slug).toBeTruthy();
   }
+});
+
+test("the server guards the syllabus PDFs and accepts only POST enquiries", async ({ request }) => {
+  test.skip(OFFLINE, "needs the Pages server");
+  expect((await request.get("/syllabi/full-stack-java.pdf")).status()).toBe(404);
+  expect((await request.get("/api/syllabus/full-stack-java")).status()).toBe(401);
+  expect((await request.get("/api/syllabus/not-a-course?token=x")).status()).toBe(404);
+  for (const url of ["/api/otp/send", "/api/enquiry", "/api/syllabus-lead"]) expect((await request.get(url)).status()).toBe(405);
 });
 
 test("static export keeps the security headers", async ({ request }) => {

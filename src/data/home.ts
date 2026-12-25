@@ -4,34 +4,34 @@ export const stats = (years: number, partners: number, tracks: number) => [
   { value: years, suffix: "+", label: "Years Experience" },
   { value: 10000, suffix: "+", label: "Happy Students" },
   { value: partners, suffix: "+", label: "Hiring Partners" },
-  { value: tracks, suffix: "+", label: "Job-Oriented Tracks" },
-];
-
-export const companyLogos = [
-  { name: "TCS", src: "/logos/tcs.svg" },
-  { name: "Infosys", src: "/logos/infosys.svg" },
-  { name: "Capgemini", src: "/logos/capgemini.svg" },
-  { name: "Persistent", src: "/logos/persistent.svg" },
-  { name: "Cognizant", src: "/logos/cognizant.svg" },
-  { name: "Wipro", src: "/logos/wipro.svg" },
-  { name: "Accenture", src: "/logos/accenture.svg" },
+  { value: tracks, suffix: "", label: "IT Courses" },
 ];
 
 export const why = [
-  { title: "Industry-exposed trainers", text: "Your trainer has worked on real software and explains why a fix works." },
-  { title: "Daily practical coding labs", text: "You type, run and break code in every session." },
-  { title: "Placement assistance", text: "Resume reviews, aptitude practice and help applying to openings." },
-  { title: "1-on-1 mock interviews", text: "Practise answering out loud, then get honest notes." },
-  { title: "Verified internship certificate", text: "Finish a domain internship project and have it checked." },
-  { title: "Free communication coaching", text: "Group discussions and speaking practice in every course." },
-  { title: "Weekday and weekend batches", text: "Pick timings that fit college or a job." },
-  { title: "Classroom and hybrid", text: "Sit in Nigdi, or join the live session from home." },
+  {
+    question: "Why should you join Skylark?",
+    points: [
+      { title: "Strong fundamentals and DSA first", text: "You build logic and problem solving from scratch before any framework you could not explain in an interview." },
+      { title: "Hands-on coding every day", text: "You practise in our Nigdi lab with 1-on-1 debugging, not by watching slides." },
+      { title: "A complete, honest syllabus", text: "Every module committed at admission is taught, including the hard topics." },
+      { title: "Interview and communication prep", text: "Free soft skills, technical dry runs and mock interviews sit alongside coding." },
+    ],
+  },
+  {
+    question: "How is Skylark different from other institutes?",
+    points: [
+      { title: "Focused batches, not 100-student halls", text: "Your trainer knows your code, your weak points and your progress." },
+      { title: "Industry-exposed trainers since 2008", text: "You learn from people who have written real software, not from notes read aloud." },
+      { title: "Your own projects, no copy-paste templates", text: "You design, debug and defend your capstone yourself." },
+      { title: "Transparent placement support", text: "Interview calls, resume reviews and honest feedback on readiness. No 100% guarantee claims." },
+    ],
+  },
 ];
 
 /** Names are sample placeholders, not real students. Replace with real, permitted reviews and set sample to false. */
 export const roadmap = [
   { title: "Logic & C++", text: "Flowcharts, loops and arrays, traced by hand. You leave able to turn a question into working steps." },
-  { title: "Core Tech Stack", text: "Java, Python, web, Angular or Android, taught by building. You leave with code you can explain." },
+  { title: "Core Tech Stack", text: "Java, Python, web, data or Android, taught by building. You leave with code you can explain." },
   { title: "MySQL & Projects", text: "Tables, joins and indexes wired into your project. You leave with an app that keeps its data." },
   { title: "Communication & Mock GDs", text: "Group discussions, introductions and project talks. You leave able to speak for your work." },
   { title: "Domain Internship", text: "A guided project with reviews, in your chosen domain. You leave with a certificate and a record." },
@@ -40,8 +40,7 @@ export const roadmap = [
 
 export const credentials = [
   { title: "Course Completion Certificate", line: "has completed the course", text: "Issued when you finish the modules and lab work." },
-  { title: "Domain Internship Certificate", line: "has completed a domain internship", text: "Issued after your internship project is reviewed." },
-  { title: "Project Evaluation Record", line: "project evaluation", text: "Marks and notes on code, demo and explanation." },
+  { title: "Project Completion Certificate", line: "has completed a project", text: "Issued after your project is reviewed and demonstrated." },
 ];
 
 export const guides = [
@@ -64,10 +63,10 @@ export const guides = [
     body: ["Look around: SHOW DATABASES; USE shop; SHOW TABLES; DESCRIBE orders;", "Read data: SELECT with WHERE, ORDER BY and LIMIT. Then JOIN two tables and GROUP BY with HAVING.", "Check speed with EXPLAIN. Before any UPDATE or DELETE, run the same WHERE as a SELECT."],
   },
   {
-    title: "Power BI vs Tableau: starting your analytics career",
+    title: "Starting a data analytics career",
     photo: "/photos/data.jpg",
-    summary: "Which to learn first, and what carries over.",
-    body: ["Power BI sits close to Excel and uses DAX for calculations. Tableau is strong at exploring data visually.", "Both need the same base: clean tables, correct relationships and a clear question.", "Learn one well, build two dashboards on real-looking data, then try the other. Job posts in your target city tell you which to start with."],
+    summary: "What to learn first, and what carries over.",
+    body: ["Begin with Excel and SQL: filtering, joins and grouping carry into every analytics job.", "Then Power BI. It sits close to Excel and uses DAX for calculations.", "Build two dashboards on realistic data and practise explaining what changed and what to do about it."],
   },
 ];
 
@@ -77,14 +76,13 @@ export const commitments = [
   { title: "Built-in communication training", text: "Speaking practice and group discussions inside every course." },
 ];
 
-/** Tools in the icon cloud and the course that covers each. */
-export const techTools: { id: string; name: string; course: string }[] = [
-  ["cpp", "C++", "logic-building-cpp"], ["java", "Java", "oops-enterprise-java"], ["spring", "Spring", "oops-enterprise-java"],
-  ["springboot", "Spring Boot", "oops-enterprise-java"], ["python", "Python", "python-bi-analytics"], ["powerbi", "Power BI", "python-bi-analytics"],
-  ["tableau", "Tableau", "python-bi-analytics"], ["html5", "HTML5", "full-stack-web-development"], ["css3", "CSS3", "full-stack-web-development"],
-  ["javascript", "JavaScript", "full-stack-web-development"], ["typescript", "TypeScript", "frontend-angular"], ["react", "React", "full-stack-web-development"],
-  ["angular", "Angular", "frontend-angular"], ["android", "Android", "android-app-development"], ["mysql", "MySQL", "mysql-database-mastery"],
-  ["git", "Git", "full-stack-web-development"], ["github", "GitHub", "full-stack-web-development"], ["vscode", "VS Code", "full-stack-web-development"],
-  ["intellij", "IntelliJ IDEA", "oops-enterprise-java"], ["postman", "Postman", "oops-enterprise-java"], ["linux", "Linux", "mysql-database-mastery"],
-  ["nodejs", "Node.js", "full-stack-web-development"], ["tailwind", "Tailwind CSS", "full-stack-web-development"], ["maven", "Maven", "oops-enterprise-java"],
-].map(([id, name, course]) => ({ id, name, course }));
+/** Marks in the icon cloud (public/tech/). */
+export const techTools = [
+  ["c", "C"], ["cpp", "C++"], ["java", "Java"], ["python", "Python"], ["javascript", "JavaScript"], ["typescript", "TypeScript"],
+  ["spring", "Spring"], ["springboot", "Spring Boot"], ["hibernate", "Hibernate"], ["postman", "Postman"], ["django", "Django"], ["flask", "Flask"],
+  ["html5", "HTML5"], ["css3", "CSS3"], ["react", "React"], ["nextjs", "Next.js"], ["nodejs", "Node.js"], ["tailwind", "Tailwind CSS"],
+  ["numpy", "NumPy"], ["pandas", "pandas"], ["scikitlearn", "scikit-learn"], ["tensorflow", "TensorFlow"], ["pytorch", "PyTorch"], ["jupyter", "Jupyter"],
+  ["powerbi", "Power BI"], ["tableau", "Tableau"], ["mysql", "MySQL"], ["postgresql", "PostgreSQL"], ["mongodb", "MongoDB"],
+  ["android", "Android"], ["kotlin", "Kotlin"], ["firebase", "Firebase"], ["arduino", "Arduino"], ["raspberrypi", "Raspberry Pi"],
+  ["git", "Git"], ["github", "GitHub"], ["docker", "Docker"], ["linux", "Linux"], ["vscode", "VS Code"], ["maven", "Maven"],
+].map(([id, name]) => ({ id, name }));

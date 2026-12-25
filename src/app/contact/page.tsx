@@ -31,7 +31,7 @@ export default function ContactPage() {
                 <div className="py-3"><dt className="text-muted">Email</dt><dd><a className="break-all font-mono text-accent-text" href={`mailto:${site.email}`}>{site.email}</a></dd></div>
                 {site.hours.rows.map((r) => <div key={r.days} className="py-3"><dt className="text-muted">Campus timings</dt><dd>{r.days}, {r.time}</dd></div>)}
               </dl>
-              <ul className="mt-4 grid gap-1 text-sm">{["Teaching here since 2007", "Email verified enquiries", "Free demo before you enroll"].map((t) => <li key={t}><span aria-hidden className="mr-2 text-accent-text">✓</span>{t}</li>)}</ul>
+              <ul className="mt-4 grid gap-1 text-sm">{["Teaching here since 2008", "Email verified enquiries", "Free demo before you enroll"].map((t) => <li key={t}><span aria-hidden className="mr-2 text-accent-text">✓</span>{t}</li>)}</ul>
               <SocialLinks className="mt-5" size={32} />
               <a className="btn btn-primary mt-5" href={site.directions} target="_blank" rel="noopener noreferrer">Get directions</a>
             </div>

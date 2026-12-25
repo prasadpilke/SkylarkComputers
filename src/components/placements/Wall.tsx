@@ -90,7 +90,7 @@ export function Wall() {
               </div>
             </div>
             <p className="mt-4 text-sm">Want to talk to someone who has been through interviews on this track? Ask us for alumni mentorship.</p>
-            <div className="mt-4"><FormButton formType="mentorship" label="Request mentorship" title="Request alumni mentorship" messageLabel="What would you like help with?" /></div>
+            <div className="mt-4"><FormButton formType="callback" topic="mentorship" label="Request mentorship" title="Request alumni mentorship" messageLabel="What would you like help with?" /></div>
           </Modal>
         )}
       </AnimatePresence>

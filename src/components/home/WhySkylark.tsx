@@ -1,33 +1,37 @@
-import { BadgeCheck, Briefcase, CalendarClock, Code2, GraduationCap, MessagesSquare, MonitorSmartphone, UserCheck } from "lucide-react";
+import { Check } from "lucide-react";
 import { why } from "@/data/home";
+import { site } from "@/data/site";
 import { FormButton } from "../forms/FormButton";
 import { SectionReveal, StaggerItem, StaggerList } from "../ui/MotionPrimitives";
 
-const icons = [GraduationCap, Code2, Briefcase, UserCheck, BadgeCheck, MessagesSquare, CalendarClock, MonitorSmartphone];
-
 export function WhySkylark() {
   return (
-    <section className="section border-y border-line bg-band">
+    <section className="section border-y border-line bg-canvas">
       <div className="wrap">
         <SectionReveal className="text-center">
-          <p className="label">Why Skylark</p>
-          <h2 className="h-section mt-2">Your Journey from <span className="accent">Learning</span> to <span className="accent">Earning</span></h2>
+          <h2 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px]">
+            Why <span className="text-champagne underline decoration-gold decoration-4 underline-offset-8">Skylark</span>
+          </h2>
+          <p className="h-sub mt-5">The two questions every student asks before paying fees.</p>
         </SectionReveal>
-        <StaggerList className="mt-10 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
-          {why.map((w, i) => {
-            const Icon = icons[i];
-            return (
-              <StaggerItem key={w.title} className="border-t border-line py-5">
-                <h3 className="flex items-center gap-2.5 text-lg font-semibold"><Icon aria-hidden size={19} className="shrink-0 text-accent-text" />{w.title}</h3>
-                <p className="mt-2 text-sm leading-6">{w.text}</p>
-              </StaggerItem>
-            );
-          })}
-        </StaggerList>
-        <SectionReveal className="mx-auto mt-10 max-w-2xl rounded-sm border border-accent bg-card px-6 py-8 text-center">
-          <p className="text-sm">Ready to Start Your IT Career?</p>
-          <p className="mt-1 font-display text-2xl font-semibold text-ink md:text-3xl">Book Your Free Demo Class Today!</p>
-          <FormButton formType="demo" label="RESERVE MY SEAT NOW" title="Reserve your free demo seat" className="btn btn-primary mt-5 px-8" />
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          {why.map((block) => (
+            <SectionReveal key={block.question} className="rounded-2xl border border-line bg-band p-5 sm:p-7">
+              <h3 className="h-card">{block.question}</h3>
+              <StaggerList className="mt-4">
+                {block.points.map((p) => (
+                  <StaggerItem key={p.title} className="flex gap-3 border-t border-line py-4">
+                    <Check aria-hidden size={18} className="mt-1 shrink-0 text-champagne" />
+                    <div className="min-w-0"><p className="meta">{p.title}</p><p className="mt-1">{p.text}</p></div>
+                  </StaggerItem>
+                ))}
+              </StaggerList>
+            </SectionReveal>
+          ))}
+        </div>
+        <SectionReveal className="mt-8 flex flex-wrap justify-center gap-3">
+          <FormButton formType="demo" label="Book Free Demo" title="Reserve your free demo seat" className="btn btn-primary px-8" />
+          <a href={site.counselorHref} target="_blank" rel="noopener noreferrer" className="btn btn-quiet px-8">Talk to Counselor</a>
         </SectionReveal>
       </div>
     </section>

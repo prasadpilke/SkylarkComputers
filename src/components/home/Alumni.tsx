@@ -2,7 +2,7 @@
 
 import { Pause, Play } from "lucide-react";
 import { useState } from "react";
-import { companyLogos } from "@/data/home";
+import { companies } from "@/data/companies";
 import { LogoRows } from "../ui/LogoRows";
 import { SectionReveal } from "../ui/MotionPrimitives";
 
@@ -17,8 +17,8 @@ export function Alumni() {
             {paused ? <Play aria-hidden size={15} /> : <Pause aria-hidden size={15} />}{paused ? "Play logos" : "Pause logos"}
           </button>
         </div>
-        <ul className="sr-only">{companyLogos.map((c) => <li key={c.name}>{c.name}</li>)}</ul>
-        <div className="mt-8"><LogoRows companies={companyLogos} /></div>
+        <ul className="sr-only">{companies.map((c) => <li key={c.name}>{c.name}</li>)}</ul>
+        <div className="mt-8"><LogoRows companies={companies} /></div>
       </SectionReveal>
     </section>
   );

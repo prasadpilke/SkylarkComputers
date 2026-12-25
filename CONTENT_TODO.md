@@ -1,7 +1,9 @@
 # Owner to supply or confirm before launch
 
 ## Claims to confirm (shown publicly now)
-- `src/data/site.ts`: `partners` (50+), `googleRating` (4.9). Also repeated on every course card.
+- `src/data/companies.ts`: 23 employers are shown as places alumni work, with typed name tiles for the new ones. Keep only those you can back up.
+- "Why Skylark" points (focused batches, trainers since 2008), "Limited batch seats" in the hero, and the 14 course syllabi are drafts to check.
+- `src/data/site.ts`: `partners` (50+), `googleRating` (4.9).
 - `src/components/home/Hero.tsx`: "Pune's Most Trusted" and "50+ Hiring Partners".
 - `src/data/home.ts`: `companyLogos` ("Our Alumni Work At"). List only employers where students really work. Logos are trademarks of their owners.
 
@@ -39,3 +41,6 @@
 ## Student messages (src/data/messages.ts)
 - Get each student's permission to publish their name and message. Remove anyone who declines.
 - Confirm "since 2007" and "10,000+ trained": the requirements document says 2008 and 7,000+.
+
+## Logos
+- `public/logos/`: company trademarks from Wikimedia Commons, the companies' own sites and the iconify/simple-icons sets. GlobalTech is left out until its exact company and logo are known.

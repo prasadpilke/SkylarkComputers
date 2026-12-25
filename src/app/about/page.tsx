@@ -7,7 +7,7 @@ import { mentors, mission, moments, objectives, pillars, rooms, timeline, vision
 import { site } from "@/data/site";
 import { meta } from "@/lib/meta";
 
-export const metadata = meta("/about", "About", "Skylark Computer has taught programming in Pradhikaran, Nigdi, Pune since 2007.");
+export const metadata = meta("/about", "About", "Skylark Computer has taught programming in Pradhikaran, Nigdi, Pune since 2008.");
 
 export default function AboutPage() {
   const milestones = [
@@ -49,7 +49,7 @@ export default function AboutPage() {
 
       <section className="section border-y border-line bg-band">
         <div className="wrap">
-          <SectionTitle before="From 2007 to" focus="today." />
+          <SectionTitle before="From 2008 to" focus="today." />
           <ol className="mt-8 max-w-3xl border-l-2 border-accent">
             {timeline.map((e) => (
               <li key={e.year} className="relative pb-8 pl-7 last:pb-0">

@@ -2,7 +2,7 @@
 
 import { Pause, Play } from "lucide-react";
 import { useState } from "react";
-import { companies } from "@/data/placements";
+import { companies } from "@/data/companies";
 import { LogoRows } from "../ui/LogoRows";
 import { SectionTitle } from "./shared";
 

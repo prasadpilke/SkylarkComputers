@@ -6,22 +6,28 @@ The site is a static export hosted on Cloudflare Pages. The `/api` routes are Pa
 
 ```bash
 npm install
-npm run dev        # pages only; forms need the next two commands
+npm run dev        # the site with working forms, at http://localhost:3000
 npm run build      # writes out/
-npm run pages:dev  # out/ plus functions, at http://localhost:8788
+npm run pages:dev  # the built site as Cloudflare serves it, at http://localhost:8788
 ```
 
-`pages:dev` reads `.env`, so forms send real email from your Gmail account.
+`dev` and `pages:dev` read `.env`, so forms send real email, save to your real database and post to your real Slack channel.
 
-Checks: `npm run typecheck`, `npm run lint`, `npm run build`, then `npm test` (needs `npx playwright install chromium` once). Tests never send email.
+Checks: `npm run typecheck`, `npm run lint`, `npm run build`, then `npm test` (needs `npx playwright install chromium` once). `npm run test:offline` runs the same tests faster, without Wrangler. Tests replace Gmail, Supabase and Slack with fakes.
 
-## Set up email and rate limits
+## Set up the enquiry forms
+
+A visitor gives a mobile number and proves their email address with a 6-digit code. The server saves them in Supabase, one row per email address, and posts each request to Slack. A signed cookie then remembers them for 30 days, so they can send other forms and download any syllabus without another code.
 
 1. Copy `.env.example` to `.env`.
 2. Gmail: turn on 2-Step Verification for the account, then Google Account > Security > App passwords. Create one and paste the 16 characters into `GMAIL_APP_PASSWORD`.
-3. `LEAD_RECEIVER_EMAIL` is optional; enquiries go to `GMAIL_USER` without it.
-4. Supabase: run `supabase/migrations/20261223000000_rate_limits.sql` in the SQL Editor, then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (Project Settings, API Keys).
-5. `OTP_SECRET`: `openssl rand -base64 32`.
+3. `OTP_SECRET` signs the codes and the cookie: `openssl rand -base64 32`. Changing it signs everyone out.
+4. Supabase: run the files in `supabase/migrations/` in order in the SQL Editor, then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (Project Settings, API Keys).
+5. Slack: create an app with Incoming Webhooks, add it to a channel, and set `SLACK_WEBHOOK_URL`.
+
+Students are in the `enquiries` table. `syllabi` lists the PDFs they downloaded. `slack_notified` is false when the last Slack message failed, and `slack_error` says why.
+
+If codes stop arriving, look for `[mail]` in the Cloudflare function logs. `EAUTH` means Gmail refused the app password.
 
 ## Deploy on Cloudflare Pages
 

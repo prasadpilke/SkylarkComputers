@@ -6,10 +6,10 @@ export const policies: Record<"privacy" | "terms" | "refund" | "placement-suppor
     title: "Privacy policy",
     intro: "What we collect when you use this website and why.",
     sections: [
-      { h: "What we collect", p: ["Your name, mobile number, email address, chosen course and any message you write in a form."] },
+      { h: "What we collect", p: ["Your name, mobile number, chosen course, the page you wrote from, your email address and any message you write."] },
       { h: "Why", p: ["To answer your enquiry, arrange a demo, send a syllabus you asked for or respond to a mentorship request. We ask for your consent on every form."] },
-      { h: "Email code", p: ["We email you a one-time code to confirm the email address is yours. It does not confirm your mobile number; we confirm that by calling."] },
-      { h: "Where it goes", p: ["Your enquiry is delivered by email to the institute through Gmail. A hosting provider runs the site and a database service holds short-lived counters that prevent abuse. We do not sell your details."] },
+      { h: "Email code", p: ["We email you a one-time code through Gmail to confirm the email address is yours. It does not confirm your mobile number.", "After that we remember you on this device for 30 days, with a cookie and saved form details, so you are not asked again. Choose \"Not you?\" in a form to clear the saved details."] },
+      { h: "Where it goes", p: ["Your enquiry is stored in our private database, hosted by Supabase, and our team is told about it on Slack. Cloudflare hosts the site. We also keep short-lived counters that prevent abuse. We do not sell your details."] },
       { h: "Map on the contact page", p: ["The contact page shows a Google Map. Loading it sends your browser details to Google, which may set its own cookies."] },
       { h: "Preferences", p: ["If you choose a batch timing or learning mode, it is included with your enquiry."] },
       { h: "Your choices", p: ["Write to us to see, correct or delete the details you sent."] },

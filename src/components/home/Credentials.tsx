@@ -27,13 +27,13 @@ export function Credentials() {
   return (
     <section id="certificates" className="section">
       <div className="wrap">
-        <SectionReveal>
-          <h2 className="h-section ">Verified certificates and internship records</h2>
-          <p className="mt-3 max-w-2xl leading-7">You leave with three documents that say what you studied and what you built.</p>
+        <SectionReveal className="text-center">
+          <h2 className="h-section ">Certificates you earn</h2>
+          <p className="mx-auto mt-3 max-w-2xl leading-7">You leave with two certificates that say what you studied and what you built.</p>
         </SectionReveal>
-        <StaggerList className="mt-8 grid gap-6 md:grid-cols-3">
+        <StaggerList className="mx-auto mt-8 grid max-w-4xl grid-cols-1 justify-items-center gap-8 md:grid-cols-2">
           {credentials.map((c, i) => (
-            <StaggerItem key={c.title} className="card flex min-w-0 flex-col p-4">
+            <StaggerItem key={c.title} className="card flex w-full min-w-0 flex-col p-4">
               <CertificateFrame title={c.title} line={c.line} />
               <h3 className="mt-4 h-card">{c.title}</h3>
               <p className="mt-1 text-sm leading-6">{c.text}</p>

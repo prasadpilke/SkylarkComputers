@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { FloatingStack } from "@/components/shell/FloatingStack";
+import { FloatingWhatsAppButton } from "@/components/ui/FloatingWhatsAppButton";
 import { Footer } from "@/components/shell/Footer";
 import { Navbar } from "@/components/shell/Navbar";
 import { Providers } from "@/components/shell/Providers";
 import { UtilityBar } from "@/components/shell/UtilityBar";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { site } from "@/data/site";
-import { jakarta, mono, outfit, playfair } from "./fonts";
+import { mono, outfit, playfair } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" data-scroll-behavior="smooth" className={`dark ${outfit.variable} ${jakarta.variable} ${mono.variable} ${playfair.variable}`}>
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`dark ${outfit.variable} ${mono.variable} ${playfair.variable}`}>
       <body>
         <JsonLd data={{
           "@context": "https://schema.org", "@type": ["EducationalOrganization", "LocalBusiness"], name: site.name, url: site.url,
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main">{children}</main>
           <Footer />
           <FloatingStack />
+          <FloatingWhatsAppButton />
         </Providers>
       </body>
     </html>

@@ -37,17 +37,19 @@ About: prose and ruled objectives, the Lab diorama. Contact: form first, campus 
 
 ## Phase 3 (dark only, compact forms, remaining pages)
 - Dark mode is permanent: `class="dark"` on `<html>`, `next-themes` removed.
-- One compact lead form; contact adds optional timing and learning mode, which go into the lead email.
+- One compact lead form; contact adds optional timing and learning mode, which are saved with the enquiry.
 - The hero headline rotates phrases; the space for the longest is reserved, and reduced motion keeps the first.
 - The contact map iframe now loads with the page (lazy), replacing the click-to-load button. Google may set cookies.
 - Mentors are roles, not invented people. Timeline has only facts we hold.
 
 ## Database
-- Supabase replaces Upstash Redis for rate limits and one-time-code use. The site calls SQL functions with the secret key from the server; anonymous access is revoked. Leads are still delivered by email only.
+- Supabase replaces Upstash Redis for rate limits and one-time-code use. The site calls SQL functions with the secret key from the server; anonymous access is revoked. Leads are stored in Supabase and announced on Slack (see below).
 
 ## Cloudflare Pages
 - Static export plus Pages Functions, replacing the Netlify setup and Next.js API routes.
-- Mail goes through `worker-mailer` to Gmail on port 465; `nodemailer` does not run on Cloudflare.
+- Forms verify the email address with a code. SMS was dropped because it needs a paid plan, so the mobile number is stored as given and marked not verified on Slack.
+- Mail goes to Gmail through `nodemailer`, on port 465 and then 587 if that fails. It runs on Cloudflare with `nodejs_compat`.
+- A verified student is remembered by a signed 30-day cookie, and has one row in `enquiries`. A saved enquiry counts as sent even if Slack fails.
 - Security headers are in `public/_headers`; function responses set their own.
 - Syllabus PDFs are in `public/syllabi/`. A function blocks direct access; the API route reads them through `ASSETS`.
 - No Wrangler config file, so variables stay editable in the Cloudflare dashboard.

@@ -1,14 +1,9 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { getCourse } from "@/data/courses";
+import { useEffect, useRef } from "react";
 import { techTools } from "@/data/home";
-import { AnimatePresence, motion, pop } from "../ui/MotionPrimitives";
 
 type Point = { x: number; y: number; z: number };
-type Drawn = { i: number; x: number; y: number; r: number; z: number };
 
 // Evenly spread points on a sphere (Fibonacci lattice).
 const sphere: Point[] = techTools.map((_, i) => {
@@ -20,15 +15,7 @@ const sphere: Point[] = techTools.map((_, i) => {
 
 export default function TechIconCloud() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [paused, setPaused] = useState(false);
-  const state = useRef({ rx: -0.2, ry: 0, vx: 0, vy: 0, steerX: 0, steerY: 0, drag: null as null | { x: number; y: number; moved: number }, drawn: [] as Drawn[], paused: false, picked: null as number | null });
-  const redraw = useRef(() => {});
-
-  useEffect(() => {
-    Object.assign(state.current, { paused, picked });
-    redraw.current();
-  }, [paused, picked]);
+  const state = useRef({ rx: -0.2, ry: 0, vx: 0, vy: 0, steerX: 0, steerY: 0, drag: null as null | { x: number; y: number; moved: number }, paused: false });
 
   useEffect(() => {
     const el = canvas.current!;
@@ -61,20 +48,19 @@ export default function TechIconCloud() {
 
     function draw() {
       ctx.clearRect(0, 0, size, size);
-      const R = size * 0.4, icon = size * 0.135;
+      const R = size * 0.42, icon = size * 0.105;
       const cy = Math.cos(s.ry), sy = Math.sin(s.ry), cx = Math.cos(s.rx), sx = Math.sin(s.rx);
-      s.drawn = sphere.map((p, i) => {
+      const drawn = sphere.map((p, i) => {
         const x = p.x * cy + p.z * sy;
         const z1 = p.z * cy - p.x * sy;
         const y = p.y * cx - z1 * sx;
         const z = p.y * sx + z1 * cx;
         const depth = (z + 1) / 2;
-        return { i, x: size / 2 + x * R, y: size / 2 + y * R, z, r: (icon / 2) * (0.65 + 0.45 * depth) };
+        return { i, x: size / 2 + x * R, y: size / 2 + y * R, z, r: (icon / 2) * (0.65 + 0.45 * depth), depth };
       }).sort((a, b) => a.z - b.z); // painter's algorithm: far icons first
-      for (const d of s.drawn) {
-        const depth = (d.z + 1) / 2;
+      for (const d of drawn) {
         const img = sprites[d.i];
-        ctx.globalAlpha = 0.2 + 0.8 * depth;
+        ctx.globalAlpha = 0.22 + 0.78 * d.depth;
         // A light disc behind each mark keeps dark logos readable on navy.
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.r * 1.3, 0, Math.PI * 2);
@@ -85,14 +71,6 @@ export default function TechIconCloud() {
           const w = img.width * k, h = img.height * k;
           ctx.drawImage(img, d.x - w / 2, d.y - h / 2, w, h);
         }
-        if (d.i === s.picked) {
-          ctx.globalAlpha = 1;
-          ctx.strokeStyle = "#e5c36e";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r * 1.55, 0, Math.PI * 2);
-          ctx.stroke();
-        }
       }
       ctx.globalAlpha = 1;
     }
@@ -101,7 +79,7 @@ export default function TechIconCloud() {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       if (!s.drag) {
-        const auto = s.paused || reduced || s.picked !== null ? 0 : 0.22;
+        const auto = s.paused || reduced ? 0 : 0.22;
         s.vy += (auto + s.steerX - s.vy) * Math.min(dt * 4, 1);
         s.vx += (s.steerY - s.vx) * Math.min(dt * 4, 1);
         s.ry += s.vy * dt;
@@ -118,7 +96,6 @@ export default function TechIconCloud() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       draw();
     };
-    redraw.current = draw;
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     const io = new IntersectionObserver(([entry]) => {
@@ -134,7 +111,6 @@ export default function TechIconCloud() {
       ro.disconnect();
       io.disconnect();
       cancelAnimationFrame(frame);
-      redraw.current = () => {};
     };
   }, []);
 
@@ -156,19 +132,15 @@ export default function TechIconCloud() {
     }
   };
 
-  const onUp = (e: React.PointerEvent) => {
-    const s = state.current, p = local(e);
-    if (s.drag && s.drag.moved < 8) {
-      const hit = [...s.drawn].reverse().find((d) => Math.hypot(d.x - p.x, d.y - p.y) < d.r * 1.4);
-      setPicked(hit ? hit.i : null);
-    }
+  // A tap (not a drag) stops or restarts the spin.
+  const onUp = () => {
+    const s = state.current;
+    if (s.drag && s.drag.moved < 8) s.paused = !s.paused;
     s.drag = null;
   };
 
-  const tool = picked === null ? null : techTools[picked];
-
   return (
-    <div className="mx-auto w-full max-w-[440px]">
+    <div className="mx-auto w-full max-w-[480px]">
       <canvas
         ref={canvas}
         role="img"
@@ -180,18 +152,6 @@ export default function TechIconCloud() {
         onPointerCancel={() => (state.current.drag = null)}
         onPointerLeave={() => Object.assign(state.current, { drag: null, steerX: 0, steerY: 0 })}
       />
-      <div className="flex min-h-20 flex-col items-center gap-2 text-center">
-        <AnimatePresence mode="wait">
-          <motion.p key={tool?.id ?? "hint"} {...pop} role="status" className="text-sm">
-            {tool
-              ? <><strong className="text-ink">{tool.name}</strong> is covered in <Link href={`/courses/${tool.course}`} className="link">{getCourse(tool.course)?.title}</Link></>
-              : "Drag to spin. Tap an icon to see which course covers it."}
-          </motion.p>
-        </AnimatePresence>
-        <button type="button" onClick={() => { setPaused((p) => !p); setPicked(null); }} className="btn btn-quiet motion-reduce:hidden">
-          {paused ? <Play aria-hidden size={15} /> : <Pause aria-hidden size={15} />}{paused ? "Play rotation" : "Pause rotation"}
-        </button>
-      </div>
     </div>
   );
 }

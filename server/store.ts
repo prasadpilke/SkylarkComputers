@@ -1,77 +1,50 @@
-import type { Env } from "./env";
+// Supabase over its REST API, with the service role key. See supabase/migrations.
+export type Supabase = { url: string; key: string };
 
-export type Store = {
-  incr(key: string, ttl: number): Promise<{ count: number; ttl: number }>;
-  decr(key: string): Promise<void>;
-  claim(key: string, ttl: number): Promise<boolean>;
-  release(key: string): Promise<void>;
-  ttl(key: string): Promise<number>;
-};
-
-// Local development only.
-const globalStore = globalThis as unknown as { skyMemory?: Map<string, { n: number; exp: number }> };
-const memory = (globalStore.skyMemory ??= new Map());
-const live = (key: string) => {
-  const v = memory.get(key);
-  if (v && v.exp > Date.now()) return v;
-  memory.delete(key);
-  return undefined;
-};
-const left = (exp: number) => Math.max(1, Math.ceil((exp - Date.now()) / 1000));
-
-const memoryStore: Store = {
-  async incr(key, ttl) {
-    const v = live(key) ?? { n: 0, exp: Date.now() + ttl * 1000 };
-    v.n += 1;
-    memory.set(key, v);
-    return { count: v.n, ttl: left(v.exp) };
-  },
-  async decr(key) {
-    const v = live(key);
-    if (v) v.n -= 1;
-  },
-  async claim(key, ttl) {
-    if (live(key)) return false;
-    memory.set(key, { n: 1, exp: Date.now() + ttl * 1000 });
-    return true;
-  },
-  async release(key) {
-    memory.delete(key);
-  },
-  async ttl(key) {
-    const v = live(key);
-    return v ? left(v.exp) : 0;
-  },
-};
-
-/** Calls the SQL functions in supabase/migrations over Supabase's REST API. */
-function supabaseStore({ url, key }: { url: string; key: string }): Store {
-  async function rpc<T>(name: string, args: object): Promise<T> {
-    const res = await fetch(`${url.replace(/\/$/, "")}/rest/v1/rpc/${name}`, {
-      method: "POST",
-      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify(args),
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!res.ok) throw new Error(`Supabase ${name} failed with ${res.status}`);
-    const text = await res.text();
-    return (text ? JSON.parse(text) : null) as T;
+async function call<T>(db: Supabase, path: string, method: "POST" | "PATCH", body: object, prefer?: string): Promise<T> {
+  const res = await fetch(`${db.url.replace(/\/$/, "")}/rest/v1/${path}`, {
+    method,
+    headers: { apikey: db.key, Authorization: `Bearer ${db.key}`, "Content-Type": "application/json", ...(prefer ? { Prefer: prefer } : {}) },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(5000),
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    // The error code explains the failure; the message can quote the visitor's details, so it is left out.
+    const code = text.match(/"code"\s*:\s*"(\w+)"/)?.[1] ?? "no code";
+    throw new Error(`Supabase ${path.split("?")[0]} failed with ${res.status} (${code})`);
   }
-  return {
-    async incr(k, ttl) {
-      const [row] = await rpc<{ count: number; ttl: number }[]>("rate_incr", { p_key: k, p_ttl: ttl });
-      return row;
-    },
-    async decr(k) {
-      await rpc("rate_decr", { p_key: k });
-    },
-    claim: (k, ttl) => rpc<boolean>("rate_claim", { p_key: k, p_ttl: ttl }),
-    async release(k) {
-      await rpc("rate_release", { p_key: k });
-    },
-    ttl: (k) => rpc<number>("rate_ttl", { p_key: k }),
-  };
+  return (text ? JSON.parse(text) : null) as T;
 }
 
-export const getStore = (env: Env): Store => (env.supabase ? supabaseStore(env.supabase) : memoryStore);
+/** Short-lived counters. `incr` starts again after `ttl` seconds; `claim` is true only for the first caller. */
+export const counters = (db: Supabase) => ({
+  incr: async (key: string, ttl: number) => (await call<{ count: number; ttl: number }[]>(db, "rpc/rate_incr", "POST", { p_key: key, p_ttl: ttl }))[0],
+  claim: (key: string, ttl: number) => call<boolean>(db, "rpc/rate_claim", "POST", { p_key: key, p_ttl: ttl }),
+  release: (key: string) => call<null>(db, "rpc/rate_release", "POST", { p_key: key }),
+  ttl: (key: string) => call<number>(db, "rpc/rate_ttl", "POST", { p_key: key }),
+});
+
+export type Enquiry = {
+  form_type: string;
+  name: string;
+  phone: string;
+  email: string;
+  course?: string;
+  batch_preference?: string;
+  learning_mode?: string;
+  message?: string;
+  page_source?: string;
+};
+
+/** One row per email address. A later form updates it; anything left empty keeps its earlier value. */
+export async function saveEnquiry(db: Supabase, enquiry: Enquiry): Promise<string> {
+  const row = { ...enquiry, updated_at: new Date().toISOString() };
+  const [saved] = await call<{ id: string }[]>(db, "enquiries?on_conflict=email&select=id", "POST", row, "resolution=merge-duplicates,return=representation");
+  return saved.id;
+}
+
+export const recordSlack = (db: Supabase, id: string, error: string | null) =>
+  call<null>(db, `enquiries?id=eq.${encodeURIComponent(id)}`, "PATCH", { slack_notified: !error, slack_error: error }, "return=minimal");
+
+export const addSyllabus = (db: Supabase, email: string, course: string) => call<null>(db, "rpc/add_syllabus", "POST", { p_email: email, p_course: course });

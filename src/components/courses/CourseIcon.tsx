@@ -1,8 +1,8 @@
-import { BarChart3, Code2, Database, Globe, Layers, Smartphone } from "lucide-react";
+import { BarChart3, Binary, Cpu, Layers } from "lucide-react";
 import Image from "next/image";
 import type { Course, DomainId } from "@/data/courses";
 
-export const domainIcons: Record<DomainId, typeof Code2> = { programming: Code2, software: Layers, data: BarChart3, web: Globe, mobile: Smartphone, database: Database };
+export const domainIcons: Record<DomainId, typeof Binary> = { dsa: Binary, fullstack: Layers, data: BarChart3, systems: Cpu };
 
 /** 56 x 40 badge with the tools of a course. White in both themes so brand marks stay readable. */
 export function CourseBadge({ course, className = "" }: { course: Course; className?: string }) {

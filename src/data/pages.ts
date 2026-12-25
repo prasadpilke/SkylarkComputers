@@ -11,9 +11,9 @@ export const objectives = [
 ];
 
 export const timeline = [
-  { year: "2007", title: "Skylark Computer begins", text: "Programming classes start in Pradhikaran, Nigdi." },
-  { year: "2007 to now", title: "Teaching across PCMC and Pune", text: "More than 10,000 candidates trained in classroom and, today, hybrid batches." },
-  { year: "Today", title: "16 courses in 6 domains", text: "From first logic to full-stack, data, mobile and database work, each with communication training and an internship." },
+  { year: "2008", title: "Skylark Computer begins", text: "Programming classes start in Pradhikaran, Nigdi." },
+  { year: "2008 to now", title: "Teaching across PCMC and Pune", text: "More than 10,000 candidates trained in classroom and, today, hybrid batches." },
+  { year: "Today", title: "14 courses in 4 domains", text: "From first logic to full-stack, data, mobile and database work, each with communication training and an internship." },
 ];
 
 export const pillars = [
@@ -26,9 +26,9 @@ export const pillars = [
 export const mentors = [
   { role: "Programming & Logic Mentor", teaches: "C, C++, data structures", focus: "Dry runs, debugging and coding rounds." },
   { role: "Java & Enterprise Mentor", teaches: "Core Java, Spring Boot", focus: "Object design, services and code review." },
-  { role: "Data & BI Mentor", teaches: "Python, Power BI, Tableau", focus: "Cleaning data and explaining findings." },
-  { role: "Web & Frontend Mentor", teaches: "JavaScript, React, Angular", focus: "Responsive screens and deployment." },
-  { role: "Mobile Mentor", teaches: "Android, Firebase, REST", focus: "Device testing and release builds." },
+  { role: "Data & BI Mentor", teaches: "Python, SQL, Power BI, machine learning", focus: "Cleaning data and explaining findings." },
+  { role: "Web & Frontend Mentor", teaches: "JavaScript, React, Node.js", focus: "Responsive screens and deployment." },
+  { role: "Mobile Mentor", teaches: "Android, Firebase, IoT", focus: "Device testing and release builds." },
   { role: "Database Mentor", teaches: "MySQL, schema design", focus: "Queries, indexes and recovery." },
 ];
 

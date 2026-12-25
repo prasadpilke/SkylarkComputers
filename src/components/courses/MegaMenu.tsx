@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from "../ui/MotionPrimitives";
 import { CourseBadge, domainIcons } from "./CourseIcon";
 
 export function MegaMenu({ onNavigate }: { onNavigate: () => void }) {
-  const [domain, setDomain] = useState<DomainId>("programming");
+  const [domain, setDomain] = useState<DomainId>("dsa");
   return (
     <div>
       <div className="grid max-h-[min(30rem,calc(100dvh-11rem))] grid-cols-[17rem_1fr] grid-rows-[minmax(0,1fr)]">
@@ -35,7 +35,7 @@ export function MegaMenu({ onNavigate }: { onNavigate: () => void }) {
             <motion.ul key={domain} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -6 }} transition={{ duration: 0.14 }} className="grid gap-2">
               {courses.filter((c) => c.domain === domain).map((c) => (
                 <li key={c.slug}>
-                  <Link href={`/courses/${c.slug}`} onClick={onNavigate} className="flex items-center gap-3 rounded-xl border border-line bg-card p-2.5 text-sm font-semibold uppercase leading-snug text-ink hover:border-accent">
+                  <Link href={`/courses/${c.slug}`} onClick={onNavigate} className="flex items-center gap-3 rounded-xl border border-line bg-card p-2.5 text-sm font-semibold leading-snug text-ink hover:border-accent">
                     <CourseBadge course={c} />{c.title}
                   </Link>
                 </li>

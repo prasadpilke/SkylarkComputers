@@ -1,6 +1,6 @@
-// Stateless HMAC-SHA256 tokens using Web Crypto, so they run on Cloudflare and in Node.
-export const OTP_TTL = 5 * 60;
-export const DOWNLOAD_TTL = 10 * 60;
+// Signed tokens (HMAC-SHA256, Web Crypto), so no code or session has to be stored.
+export const OTP_TTL = 10 * 60;
+export const SESSION_TTL = 30 * 24 * 60 * 60;
 
 const bytes = new TextEncoder();
 const toBase64Url = (data: Uint8Array) => btoa(String.fromCharCode(...data)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -23,15 +23,15 @@ async function sign(secret: string, scope: string, payload: object) {
 }
 
 async function open<T>(secret: string, scope: string, token: string): Promise<T | null> {
-  const [body, sig, extra] = token.split(".");
-  if (!body || !sig || extra !== undefined || !(await matches(secret, sig, `${scope}.${body}`))) return null;
+  const [body, signature, extra] = token.split(".");
+  if (!body || !signature || extra !== undefined || !(await matches(secret, signature, `${scope}.${body}`))) return null;
   return JSON.parse(new TextDecoder().decode(fromBase64Url(body))) as T;
 }
 
-type Bound = { email: string; mobile: string; form: string };
-export type OtpPayload = { jti: string; exp: number; form: string; h: string };
+type Bound = { email: string; mobile: string };
+type OtpPayload = { jti: string; exp: number; h: string };
 
-// The code is only ever stored as a keyed HMAC, so a token cannot be brute-forced offline.
+// Only a keyed hash of the code leaves the server, so the token cannot be used to guess it.
 const inner = (jti: string, b: Bound, otp: string) => `otp.${jti}|${b.email}|${b.mobile}|${otp}`;
 
 /** Uniform six digits: values above the last whole million are drawn again. */
@@ -45,18 +45,14 @@ function sixDigits() {
 export async function createOtp(secret: string, bound: Bound, now = Date.now()) {
   const otp = sixDigits();
   const jti = crypto.randomUUID();
-  const payload: OtpPayload = { jti, exp: now + OTP_TTL * 1000, form: bound.form, h: await mac(secret, inner(jti, bound, otp)) };
-  return { otp, jti, token: await sign(secret, "otp-token", payload) };
+  return { otp, token: await sign(secret, "otp-token", { jti, exp: now + OTP_TTL * 1000, h: await mac(secret, inner(jti, bound, otp)) }) };
 }
-
 export const readOtp = (secret: string, token: string) => open<OtpPayload>(secret, "otp-token", token);
-export const matchOtp = async (secret: string, p: OtpPayload, bound: Bound, otp: string) =>
-  p.form === bound.form && (await matches(secret, p.h, inner(p.jti, bound, otp)));
+export const matchOtp = (secret: string, p: OtpPayload, bound: Bound, otp: string) => matches(secret, p.h, inner(p.jti, bound, otp));
 
-export const createDownloadToken = (secret: string, slug: string, now = Date.now()) =>
-  sign(secret, "download", { slug, exp: now + DOWNLOAD_TTL * 1000 });
-
-export async function checkDownloadToken(secret: string, token: string, slug: string) {
-  const p = await open<{ slug: string; exp: number }>(secret, "download", token);
-  return !!p && p.slug === slug && p.exp > Date.now();
+/** Remembers a verified student, so they are not asked for another code. */
+export const createSession = (secret: string, email: string, now = Date.now()) => sign(secret, "student", { email, exp: now + SESSION_TTL * 1000 });
+export async function readSession(secret: string, token: string) {
+  const p = await open<{ email: string; exp: number }>(secret, "student", token);
+  return p && p.exp > Date.now() ? p.email : null;
 }

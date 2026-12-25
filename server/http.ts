@@ -1,5 +1,3 @@
-import type { z } from "zod";
-
 // Function responses do not get public/_headers, so they set their own.
 export const secure = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" };
 
@@ -9,6 +7,12 @@ export const fail = (error: string, status = 400, retryAfter?: number) =>
   json({ error }, { status, headers: retryAfter ? { "Retry-After": String(retryAfter) } : {} });
 
 export const unavailable = () => fail("Online forms are unavailable right now. Please call or WhatsApp us.", 503);
+
+export const wrongMethod = (allow: string) => json({ error: "Method not allowed" }, { status: 405, headers: { Allow: allow } });
+
+export const cookie = (r: Request, name: string) => r.headers.get("cookie")?.split(/;\s*/).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1) ?? "";
+/** Only our own functions see it: scripts on the page and other sites cannot read or send it. */
+export const setCookie = (name: string, value: string, maxAge: number) => `${name}=${value}; Path=/api; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
 
 // Cloudflare sets cf-connecting-ip itself; the fallback is for local runs and tests.
 export const clientIp = (r: Request) => r.headers.get("cf-connecting-ip") ?? r.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
@@ -31,18 +35,16 @@ function sameOrigin(r: Request, siteUrl?: string) {
   }
 }
 
-export async function readBody<T extends z.ZodType>(r: Request, schema: T, siteUrl?: string): Promise<{ data: z.output<T>; error?: never } | { data?: never; error: Response }> {
+type Read = { data: Record<string, unknown>; error?: never } | { data?: never; error: Response };
+
+export async function readJson(r: Request, siteUrl?: string): Promise<Read> {
   if (!sameOrigin(r, siteUrl)) return { error: fail("Request not allowed", 403) };
   if (!r.headers.get("content-type")?.includes("application/json")) return { error: fail("Invalid request", 415) };
   const raw = await r.text();
   if (raw.length > 4000) return { error: fail("Request too large", 413) };
-  let json: unknown;
   try {
-    json = JSON.parse(raw);
-  } catch {
-    return { error: fail("Invalid request") };
-  }
-  const result = schema.safeParse(json);
-  if (!result.success) return { error: fail(result.error.issues[0]?.message ?? "Check the form") };
-  return { data: result.data };
+    const data: unknown = JSON.parse(raw);
+    if (data && typeof data === "object" && !Array.isArray(data)) return { data: data as Record<string, unknown> };
+  } catch {}
+  return { error: fail("Invalid request") };
 }
