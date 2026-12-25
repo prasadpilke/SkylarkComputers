@@ -10,6 +10,7 @@ import { Accordion } from "@/components/ui/Accordion";
 import { Heading, Table } from "@/components/ui/Blocks";
 import { faqSchema, JsonLd } from "@/components/ui/JsonLd";
 import { SectionReveal } from "@/components/ui/MotionPrimitives";
+import { PageTransition } from "@/components/ui/PageTransition";
 import { courses, domainName, getCourse } from "@/data/courses";
 import { site } from "@/data/site";
 import { meta } from "@/lib/meta";
@@ -38,16 +39,16 @@ export default async function CoursePage({ params }: Params) {
   const syllabus = { formType: "syllabus", defaultCourse: course.slug, title: "Download syllabus" } as const;
 
   return (
-    <>
+    <PageTransition>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Course", name: course.title, description: course.shortSummary, url, provider: { "@type": "EducationalOrganization", name: site.name, url: site.url } }} />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Home", site.url], ["All Courses", `${site.url}/courses`], [course.title, url]].map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Home", site.url], ["IT Courses", `${site.url}/#courses`], [course.title, url]].map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) }} />
       <JsonLd data={faqSchema(course.faqs)} />
 
       <section className="relative isolate overflow-hidden border-b border-line">
         <Image src={course.thumbnail.src} alt="" fill preload sizes="100vw" className="-z-20 object-cover" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-abyss/90" />
         <div className="wrap py-14 md:py-20">
-          <nav aria-label="Breadcrumb" className="mb-5 text-sm"><Link href="/courses" className="link">All Courses</Link> <span className="text-muted">/ {domainName(course.domain)}</span></nav>
+          <nav aria-label="Breadcrumb" className="mb-5 text-sm"><Link href="/#courses" className="link">All Courses</Link> <span className="text-muted">/ {domainName(course.domain)}</span></nav>
           <h1 className="h-hero max-w-3xl">{course.title}</h1>
           <p className="mt-4 max-w-2xl text-lg">{course.shortSummary}</p>
           <p className="mt-5 font-mono text-[13px] uppercase tracking-wide text-slate-300">{course.duration} (indicative) | {course.mode} | Communication + Internship Included</p>
@@ -110,7 +111,7 @@ export default async function CoursePage({ params }: Params) {
             <ul className="mt-6 grid gap-4 sm:grid-cols-2">{careerPack.map(([t, text]) => <li key={t} className="card p-5"><h3 className="text-lg font-semibold">{t}</h3><p className="mt-1 text-sm">{text}</p></li>)}</ul>
           </SectionReveal>
 
-          <div id="batches" className="scroll-mt-28">
+          <div id="batches" data-anchor>
           <SectionReveal>
             <Heading title={<>Job roles and <span className="accent">batch timings</span></>} />
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">{course.targetJobRoles.map((r) => <li key={r} className="border-b border-accent font-semibold text-ink">{r}</li>)}</ul>
@@ -133,6 +134,6 @@ export default async function CoursePage({ params }: Params) {
         </div>
       </section>
       <Callback title="Talk to us about" focus="this course" course={course.slug} />
-    </>
+    </PageTransition>
   );
 }

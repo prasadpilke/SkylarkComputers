@@ -15,10 +15,12 @@ export function Modal({ title, onClose, children, wide, side }: { title: string;
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // On <html>: hiding the overflow of <body> would unstick the navbar.
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
     const panel = ref.current!;
-    panel.focus();
+    panel.focus({ preventScroll: true });
     window.dispatchEvent(new Event("skylark:modal"));
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !e.defaultPrevented) close.current();
@@ -37,8 +39,8 @@ export function Modal({ title, onClose, children, wide, side }: { title: string;
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-      previous?.focus();
+      root.style.overflow = overflow;
+      previous?.focus({ preventScroll: true });
       queueMicrotask(() => window.dispatchEvent(new Event("skylark:modal")));
     };
   }, []);

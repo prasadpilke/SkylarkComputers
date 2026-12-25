@@ -40,7 +40,7 @@ export function NavSearch({ onNavigate, inline, className = "" }: { onNavigate?:
       onKeyDown={(e) => { if (e.key === "Escape" && open) { e.stopPropagation(); setOpen(false); } }}
       onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
       <Search aria-hidden size={16} className="pointer-events-none absolute left-3 top-[22px] -translate-y-1/2 text-slate-500" />
-      <input type="search" aria-label="Search courses or batches" aria-controls={id} placeholder="Search courses or batches..." value={query}
+      <input type="search" aria-label="Search courses or batches" aria-controls={id} placeholder="Search courses..." value={query}
         onChange={(e) => { setQuery(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
         className="h-11 w-full rounded-full border border-[#0A1628]/20 bg-white/90 pl-9 pr-3 text-[15px] text-[#0A1628] placeholder:text-slate-500 focus:border-[#B88928] focus:ring-2 focus:ring-[#C89B3C]/40" />
       <div id={id}>

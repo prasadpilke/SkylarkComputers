@@ -51,13 +51,6 @@ export const road = [
   ["Attend company selection drives", "Appear for technical, coding and HR rounds, backed by trainer feedback."],
 ];
 
-export const prep = [
-  ["Communication mock sessions", "Introductions, group discussions and explaining your project."],
-  ["Technical mock sessions", "Questions on your track, with code written in front of the interviewer."],
-  ["Soft skills & interview prep", "What to focus on, how to answer and how to follow up."],
-  ["CV building", "How to order your resume and which points to show."],
-];
-
 export const program = [
   ["Communication Mock Sessions", "Batch sessions that practise speaking and give you notes on what to improve."],
   ["Technical Mock Sessions", "Round after round of questions on your stack, so gaps show early."],
@@ -116,9 +109,3 @@ export const faqs = [
   ["Is a job guaranteed?", "No. We prepare you and help you apply. The employer makes the decision."],
   ["How do job openings reach me?", "On your registered email, each with a job code. Reply with the code and your resume to apply."],
 ].map(([q, a]) => ({ q, a }));
-
-export const commitments = [
-  { title: "Career & Placement Support", text: "Resume, aptitude, mock interviews and help applying. We do not promise a job." },
-  { title: "Verified Domain Internship", text: "A reviewed project and a certificate that describes what you built." },
-  { title: "Direct MNC Hiring Network", text: "Openings and selection drives shared with eligible students." },
-];

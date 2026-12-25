@@ -3,7 +3,7 @@ import { site } from "@/data/site";
 /** Sits below modals (z-70), so it never covers the call back popup. */
 export function FloatingWhatsAppButton() {
   return (
-    <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Message Skylark Computer on WhatsApp" className="group fixed bottom-5 right-5 z-50 block size-[52px] md:size-[58px]">
+    <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Message Skylark Computer on WhatsApp" className="vt-chat group fixed bottom-5 right-5 z-50 block size-[52px] md:size-[58px]">
       {[0, 0.73, 1.46].map((delay) => <span key={delay} aria-hidden className="wa-ring" style={{ animationDelay: `${delay}s` }} />)}
       <span aria-hidden className="pointer-events-none absolute right-full top-1/2 mr-3 hidden -translate-y-1/2 translate-x-2 whitespace-nowrap rounded-full bg-navy px-3 py-1.5 text-sm font-semibold text-white opacity-0 shadow-lg transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 md:block">Chat on WhatsApp</span>
       <span className="relative flex size-full items-center justify-center rounded-full border-2 border-[#E53935] bg-white shadow-xl transition-transform duration-200 group-hover:scale-105">

@@ -1,12 +1,13 @@
 import { policies } from "@/data/policies";
 import { site } from "@/data/site";
+import { PageTransition } from "../ui/PageTransition";
 
 export function PolicyPage({ id }: { id: keyof typeof policies }) {
   const p = policies[id];
   return (
-    <article className="wrap section">
+    <PageTransition className="wrap section">
       <div className="max-w-2xl">
-        <h1 className="h-hero ">{p.title}</h1>
+        <h1 className="h-hero">{p.title}</h1>
         <p className="mt-4 text-lg leading-8">{p.intro}</p>
         {p.sections.map((s) => (
           <section key={s.h} className="mt-8 border-t border-line pt-6">
@@ -16,6 +17,6 @@ export function PolicyPage({ id }: { id: keyof typeof policies }) {
         ))}
         <p className="mt-10 text-sm">Questions: <a className="link" href={`mailto:${site.email}`}>{site.email}</a> or {site.phone}.</p>
       </div>
-    </article>
+    </PageTransition>
   );
 }

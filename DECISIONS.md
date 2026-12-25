@@ -42,6 +42,16 @@ About: prose and ruled objectives, the Lab diorama. Contact: form first, campus 
 - The contact map iframe now loads with the page (lazy), replacing the click-to-load button. Google may set cookies.
 - Mentors are roles, not invented people. Timeline has only facts we hold.
 
+## One page
+- Home, courses, internships, placements, reviews, about and contact are sections of one page (`src/components/sections/`). Course and policy pages keep their own addresses for search engines and open with a short fade.
+- Old addresses such as `/about` redirect to `/#about` (`public/_redirects`; `next.config.ts` does the same in development).
+- `SectionScroll` handles links within the page: Next.js does not scroll again for the same hash, and Back must return to the exact place.
+- There is no `loading.tsx`: it hid the page behind "Loading..." on first load, so links to a section stayed at the top.
+- Longer sections use tabs. Every panel is in the HTML, so search engines still read it.
+- Call strip, navbar, numbers strip and footer share one navy gradient (`.bar`), dark on the left and light on the right. A champagne version was tried and dropped.
+- Dialogs hide the overflow of `<html>`, not `<body>` (that unstuck the navbar), and the scrollbar's space is reserved so the page keeps its width.
+- The moving logos and student messages have no pause button, at the owner's request. They stop under the mouse, on keyboard focus and with reduced motion.
+
 ## Database
 - Supabase replaces Upstash Redis for rate limits and one-time-code use. The site calls SQL functions with the secret key from the server; anonymous access is revoked. Leads are stored in Supabase and announced on Slack (see below).
 

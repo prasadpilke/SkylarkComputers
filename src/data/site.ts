@@ -27,18 +27,28 @@ export const site = {
   partners: 50,
   
   googleRating: 4.9,
-  social: { facebook: "", instagram: "", youtube: "", linkedin: "", x: "", telegram: "" },
+  /** A button is shown once its address is filled in. */
+  social: {
+    facebook: "https://www.facebook.com/share/1AGYBcdZJf/",
+    instagram: "https://www.instagram.com/skylark__computers",
+    linkedin: "https://www.linkedin.com/in/skylark-computer-3a019161",
+    youtube: "",
+    x: "",
+    telegram: "",
+  },
   hours: { status: "verified" as Status, rows: [{ days: "Monday to Saturday", time: "8:00 AM to 8:00 PM" }] },
   enquiryPopup: { intervalMs: 60_000, maxPerSession: 3 },
 };
 
+/** The sections of the single page, in page order. The menus and the scroll tracking follow this list. */
 export const nav = [
-  { href: "/courses", label: "IT Courses" },
-  { href: "/placements", label: "Placements" },
-  { href: "/internships", label: "Internships" },
-  { href: "/reviews", label: "Reviews" },
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact" },
+  { id: "home", href: "/", label: "Home" },
+  { id: "courses", href: "/#courses", label: "IT Courses" },
+  { id: "internships", href: "/#internships", label: "Internships" },
+  { id: "placements", href: "/#placements", label: "Placements" },
+  { id: "reviews", href: "/#reviews", label: "Reviews" },
+  { id: "about", href: "/#about", label: "About Us" },
+  { id: "contact", href: "/#contact", label: "Contact" },
 ];
 
 export const policyLinks = [

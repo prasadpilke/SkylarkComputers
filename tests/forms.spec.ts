@@ -64,8 +64,8 @@ async function openForm(page: Page, button: string) {
 }
 
 test("contact form: a wrong code, then the right one, saves the student once", async ({ page }) => {
-  await page.goto("/contact");
-  const form = page.locator("main form");
+  await page.goto("/#contact");
+  const form = page.locator("#contact form");
   await fill(form);
   await choose(page, form, "Course", "Full-Stack Java");
   await choose(page, form, "Preferred timing", "Weekend");
@@ -86,7 +86,7 @@ test("contact form: a wrong code, then the right one, saves the student once", a
   await expect(page.getByText("Your request has reached us.")).toBeVisible();
   expect(fake.rows.size).toBe(1);
   expect(fake.slack).toHaveLength(1);
-  expect(fake.row(EMAIL)).toMatchObject({ form_type: "registration", phone: "+919812345678", course: "Full-Stack Java", batch_preference: "Weekend", message: "Is there a weekend batch?", page_source: "/contact" });
+  expect(fake.row(EMAIL)).toMatchObject({ form_type: "registration", phone: "+919812345678", course: "Full-Stack Java", batch_preference: "Weekend", message: "Is there a weekend batch?", page_source: "/#contact" });
 });
 
 test("after one code, any syllabus downloads at one press and other forms need no code", async ({ page }) => {
@@ -125,8 +125,8 @@ test("after one code, any syllabus downloads at one press and other forms need n
 
 test("several students can use one computer, each with their own email", async ({ page }) => {
   const second = "second@example.com", third = "third@example.com";
-  await page.goto("/contact");
-  let form = page.locator("main form");
+  await page.goto("/#contact");
+  let form = page.locator("#contact form");
   await expect(form.locator("[name=website_url]")).toHaveAttribute("readonly", "");
   await fill(form);
   await press(form, "Send OTP");
@@ -193,8 +193,8 @@ test("when the sign-in is gone, the forms ask for a code again", async ({ page, 
 });
 
 test("Not you? clears the last student's details", async ({ page }) => {
-  await page.goto("/contact");
-  const form = page.locator("main form");
+  await page.goto("/#contact");
+  const form = page.locator("#contact form");
   await fill(form);
   await press(form, "Send OTP");
   await expect(form.getByLabel("Email code")).toBeVisible();
@@ -209,8 +209,8 @@ test("Not you? clears the last student's details", async ({ page }) => {
 });
 
 test("bad details send nothing, and a mail failure keeps what was typed", async ({ page }) => {
-  await page.goto("/contact");
-  const form = page.locator("main form");
+  await page.goto("/#contact");
+  const form = page.locator("#contact form");
   await fill(form, { mobile: "1234567890" });
   await press(form, "Send OTP");
   await expect(form.getByRole("alert")).toContainText("10-digit Indian mobile");
@@ -232,8 +232,8 @@ test("bad details send nothing, and a mail failure keeps what was typed", async 
 });
 
 test("details can be changed, and Resend OTP sends a new code", async ({ page }) => {
-  await page.goto("/contact");
-  const form = page.locator("main form");
+  await page.goto("/#contact");
+  const form = page.locator("#contact form");
   await fill(form, { email: "typo@example.com" });
   await press(form, "Send OTP");
   await press(form, "Change email or mobile");

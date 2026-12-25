@@ -20,7 +20,11 @@ function siteHeaders() {
   return Object.fromEntries(everywhere.split("\n").slice(1).map((l) => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
 }
 
+/** The exact-match rules in public/_redirects. */
+const moved = new Map(readFileSync("public/_redirects", "utf8").split(/\r?\n/).filter(Boolean).map((l) => l.split(" ") as [string, string]));
+
 function page(pathname: string): Response {
+  if (moved.has(pathname)) return new Response(null, { status: 301, headers: { Location: moved.get(pathname)! } });
   const out = path.resolve("out");
   const name = path.join(out, decodeURIComponent(pathname));
   const file = [name, `${name}.html`, path.join(name, "index.html")].find((f) => f.startsWith(out) && existsSync(f) && statSync(f).isFile());

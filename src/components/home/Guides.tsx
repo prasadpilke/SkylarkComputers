@@ -9,9 +9,9 @@ import { AnimatePresence, SectionReveal, StaggerItem, StaggerList } from "../ui/
 export function Guides() {
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <section className="section border-t border-line">
+    <div className="section border-t border-line bg-band">
       <div className="wrap">
-        <SectionReveal><h2 className="h-section ">Technical guides and interview notes</h2></SectionReveal>
+        <SectionReveal><h3 className="h-block">Technical guides and <span className="accent">interview notes</span></h3></SectionReveal>
         <StaggerList className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {guides.map((g, i) => (
             <StaggerItem key={g.title} className="min-w-0">
@@ -34,6 +34,6 @@ export function Guides() {
           </Modal>
         )}
       </AnimatePresence>
-    </section>
+    </div>
   );
 }

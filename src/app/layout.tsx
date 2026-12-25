@@ -4,6 +4,7 @@ import { FloatingWhatsAppButton } from "@/components/ui/FloatingWhatsAppButton";
 import { Footer } from "@/components/shell/Footer";
 import { Navbar } from "@/components/shell/Navbar";
 import { Providers } from "@/components/shell/Providers";
+import { SectionScroll } from "@/components/shell/SectionScroll";
 import { UtilityBar } from "@/components/shell/UtilityBar";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { site } from "@/data/site";
@@ -25,13 +26,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" data-scroll-behavior="smooth" className={`dark ${outfit.variable} ${mono.variable} ${playfair.variable}`}>
+    <html lang="en-IN" className={`dark ${outfit.variable} ${mono.variable} ${playfair.variable}`}>
       <body>
         <JsonLd data={{
           "@context": "https://schema.org", "@type": ["EducationalOrganization", "LocalBusiness"], name: site.name, url: site.url,
           image: `${site.url}/opengraph-image`, hasMap: site.googleSearch, openingHours: "Mo-Sa 08:00-20:00",
           areaServed: ["Nigdi", "Akurdi", "Pimpri-Chinchwad", "Pune"],
-          foundingDate: String(site.established), telephone: site.phone, email: site.email,
+          foundingDate: String(site.established), telephone: site.phone, email: site.email, sameAs: Object.values(site.social).filter(Boolean),
           address: { "@type": "PostalAddress", streetAddress: site.street, addressLocality: site.city, addressRegion: "Maharashtra", postalCode: site.postalCode, addressCountry: "IN" },
         }} />
         <Providers>
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <FloatingStack />
           <FloatingWhatsAppButton />
+          <SectionScroll />
         </Providers>
       </body>
     </html>

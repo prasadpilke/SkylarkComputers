@@ -9,8 +9,14 @@ import { AnimatePresence } from "../ui/MotionPrimitives";
 
 const COUNT_KEY = "skylark:popup-count";
 
+/** The contact section already shows a form. */
+function readingContact() {
+  const box = document.getElementById("contact")?.getBoundingClientRect();
+  return !!box && box.top < window.innerHeight && box.bottom > 0;
+}
+
 function blocked() {
-  return document.hidden || !!document.querySelector("[data-modal]") || !!document.activeElement?.matches("input, textarea, select, [role=combobox]");
+  return document.hidden || readingContact() || !!document.querySelector("[data-modal]") || !!document.activeElement?.matches("input, textarea, select, [role=combobox]");
 }
 
 export function FloatingStack() {
@@ -24,7 +30,7 @@ export function FloatingStack() {
 
   // Opens on its own after the interval, and again after each close. Skipped while someone is typing or after they have sent a form.
   useEffect(() => {
-    if (open || pathname === "/contact") return;
+    if (open) return;
     let timer: number;
     const { intervalMs, maxPerSession } = site.enquiryPopup;
     const tick = () => {
@@ -49,7 +55,7 @@ export function FloatingStack() {
 
   return (
     <aside aria-label="Contact shortcuts">
-      <button type="button" onClick={() => setOpen(true)} className="fixed left-0 top-1/2 z-40 hidden -translate-y-1/2 cursor-pointer rounded-r-sm border border-l-0 border-gold bg-navy px-2 py-4 text-xs font-semibold uppercase tracking-widest text-champagne shadow-lg [writing-mode:vertical-rl] hover:bg-abyss min-[1360px]:block">Book Demo</button>
+      <button type="button" onClick={() => setOpen(true)} className="vt-demo fixed left-0 top-1/2 z-40 hidden -translate-y-1/2 cursor-pointer rounded-r-sm border border-l-0 border-gold bg-navy px-2 py-4 text-xs font-semibold uppercase tracking-widest text-champagne shadow-lg [writing-mode:vertical-rl] hover:bg-abyss min-[1360px]:block">Book Demo</button>
 
       <AnimatePresence>
         {open && (

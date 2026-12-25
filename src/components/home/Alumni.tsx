@@ -1,22 +1,12 @@
-"use client";
-
-import { Pause, Play } from "lucide-react";
-import { useState } from "react";
 import { companies } from "@/data/companies";
 import { LogoRows } from "../ui/LogoRows";
 import { SectionReveal } from "../ui/MotionPrimitives";
 
 export function Alumni() {
-  const [paused, setPaused] = useState(false);
   return (
-    <section className="section" aria-labelledby="alumni-title" data-paused={paused}>
+    <section className="section" aria-labelledby="alumni-title">
       <SectionReveal>
-        <div className="wrap flex flex-wrap items-end justify-between gap-3">
-          <h2 id="alumni-title" className="h-section ">Our Alumni <span className="accent">Work At</span></h2>
-          <button type="button" onClick={() => setPaused((p) => !p)} className="btn btn-quiet motion-reduce:hidden">
-            {paused ? <Play aria-hidden size={15} /> : <Pause aria-hidden size={15} />}{paused ? "Play logos" : "Pause logos"}
-          </button>
-        </div>
+        <h2 id="alumni-title" className="wrap h-section">Our Alumni <span className="accent">Work At</span></h2>
         <ul className="sr-only">{companies.map((c) => <li key={c.name}>{c.name}</li>)}</ul>
         <div className="mt-8"><LogoRows companies={companies} /></div>
       </SectionReveal>

@@ -1,11 +1,13 @@
 import { SectionReveal } from "../ui/MotionPrimitives";
 
-export function SectionTitle({ eyebrow, before, focus, after, intro, center }: { eyebrow?: string; before: string; focus: string; after?: string; intro?: string; center?: boolean }) {
+/** The heading of a section, or with `sub` of a block inside one. */
+export function SectionTitle({ id, eyebrow, before, focus, after, intro, center, sub }: { id?: string; eyebrow?: string; before: string; focus: string; after?: string; intro?: string; center?: boolean; sub?: boolean }) {
+  const Tag = sub ? "h3" : "h2";
   return (
     <SectionReveal className={center ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
       {eyebrow && <p className="label mb-3">{eyebrow}</p>}
-      <h2 className="h-section">{before} <span className="accent">{focus}</span>{after}</h2>
-      {intro && <p className="mt-4">{intro}</p>}
+      <Tag id={id} className={sub ? "h-block" : "h-section"}>{before} <span className="accent">{focus}</span>{after}</Tag>
+      {intro && <p className={sub ? "mt-2" : "mt-4"}>{intro}</p>}
     </SectionReveal>
   );
 }

@@ -39,10 +39,10 @@ export function Wall() {
   const pick = (set: (v: string) => void) => (v: string) => { set(v); setLimit(FIRST); };
 
   return (
-    <section id="placement-wall" className="section">
+    <div id="placement-wall" data-anchor className="section border-t border-line bg-band">
       <div className="wrap">
-        <SectionTitle center eyebrow="Placement wall" before="Our latest" focus="placed" after=" students" intro="Filter by month or career track, or search for a name, role or company." />
-        <p className="mx-auto mt-4 max-w-2xl rounded-md border border-dashed border-field bg-band px-4 py-2 text-center text-sm">These profiles are samples that show how the wall works. They are not real students or real offers.</p>
+        <SectionTitle sub center eyebrow="Placement wall" before="Our latest" focus="placed" after=" students" intro="Filter by month or career track, or search for a name, role or company." />
+        <p className="mx-auto mt-4 max-w-2xl rounded-md border border-dashed border-field bg-card px-4 py-2 text-center text-sm">These profiles are samples that show how the wall works. They are not real students or real offers.</p>
         <label className="relative mx-auto mt-6 block max-w-xl">
           <span className="sr-only">Search placed students</span>
           <Search aria-hidden size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
@@ -94,6 +94,6 @@ export function Wall() {
           </Modal>
         )}
       </AnimatePresence>
-    </section>
+    </div>
   );
 }

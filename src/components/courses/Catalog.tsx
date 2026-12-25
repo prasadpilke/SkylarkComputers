@@ -13,29 +13,17 @@ const goals = [
 export function Catalog() {
   const [goal, setGoal] = useState<number | null>(null);
   return (
-    <>
-      <section aria-label="Track finder" className="border-b border-line bg-band py-10">
-        <div className="wrap">
-          <h2 className="h-card">What is your goal?</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {goals.map((g, i) => (
-              <button key={g.title} type="button" aria-pressed={goal === i} onClick={() => setGoal(goal === i ? null : i)} className={`cursor-pointer rounded-lg border p-4 text-left transition-colors ${goal === i ? "border-accent bg-card-hover" : "border-line bg-card hover:border-accent/60"}`}>
-                <span className="block font-display text-lg font-semibold text-ink">{g.title}</span>
-                <span className="mt-1 block text-sm text-muted">{g.text}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section id="catalog" className="section">
-        <div className="wrap">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-            <h2 className="h-section">Every course, <span className="accent">by domain</span></h2>
-            {goal !== null && <button type="button" className="btn btn-quiet" onClick={() => setGoal(null)}>Showing: {goals[goal].title}. Show all</button>}
-          </div>
-          <CourseExplorer only={goal === null ? undefined : goals[goal].slugs} />
-        </div>
-      </section>
-    </>
+    <div className="mt-10">
+      <div role="group" aria-label="What is your goal?" className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {goals.map((g, i) => (
+          <button key={g.title} type="button" aria-pressed={goal === i} onClick={() => setGoal(goal === i ? null : i)} className={`cursor-pointer rounded-lg border p-4 text-left transition-colors ${goal === i ? "border-accent bg-card-hover" : "border-line bg-card hover:border-accent/60"}`}>
+            <span className="block font-display text-lg font-semibold text-ink">{g.title}</span>
+            <span className="mt-1 block text-sm text-muted">{g.text}</span>
+          </button>
+        ))}
+      </div>
+      <CourseExplorer only={goal === null ? undefined : goals[goal].slugs} />
+      {goal !== null && <p className="mt-6 text-center"><button type="button" className="btn btn-quiet" onClick={() => setGoal(null)}>Showing: {goals[goal].title}. Show all</button></p>}
+    </div>
   );
 }

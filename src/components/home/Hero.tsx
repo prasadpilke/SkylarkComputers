@@ -10,7 +10,7 @@ const background = existsSync(path.join(process.cwd(), "public", "hero-bg.png"))
 
 export function Hero() {
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-120px)] items-center overflow-hidden bg-abyss">
+    <section className="relative isolate flex min-h-[calc(100svh-132px)] items-center overflow-hidden bg-abyss">
       <Image src={background} alt="" fill preload sizes="100vw" className="-z-20 object-cover object-center lg:object-right" />
       <div className="absolute inset-0 -z-10 bg-abyss/85 lg:bg-transparent lg:bg-[linear-gradient(90deg,rgb(10_22_40/0.96)_0%,rgb(10_22_40/0.9)_42%,rgb(10_22_40/0.25)_72%,rgb(10_22_40/0.1))]" />
       <div className="wrap py-16">
@@ -28,11 +28,11 @@ export function Hero() {
             <FormButton formType="demo" label="Book Free Demo" title="Book a free demo" className="btn border-champagne px-6 text-white hover:bg-white/10" />
           </div>
         </div>
-        <aside aria-label="Live update" className="live-card rise mt-10 max-w-sm rounded-xl border border-champagne/60 bg-abyss/85 p-4 shadow-2xl backdrop-blur-md [animation-delay:280ms] lg:absolute lg:bottom-16 lg:right-8 lg:mt-0">
+        <aside aria-label="Live update" className="live-card rise mt-10 max-w-sm rounded-xl lg:w-72 xl:w-96 border border-champagne/60 bg-abyss/85 p-4 shadow-2xl backdrop-blur-md [animation-delay:280ms] lg:absolute lg:right-6 lg:top-8 lg:mt-0 xl:right-8">
           <p className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-champagne"><span aria-hidden className="live-dot" />Live update</p>
           <p className="mt-2 font-display text-xl font-bold leading-snug text-white">Currently Enrolling for Internships</p>
           <p className="mt-1 text-sm text-slate-300">Guided live projects · Limited batch seats · Nigdi Campus</p>
-          <Link href="/internships" className="link mt-2 inline-block py-1 text-sm">Apply / View Tracks →</Link>
+          <Link href="/#internships" className="link mt-2 inline-block py-1 text-sm">Apply / View Tracks →</Link>
         </aside>
       </div>
     </section>

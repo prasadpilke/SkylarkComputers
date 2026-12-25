@@ -25,17 +25,17 @@ export function CertificateFrame({ title, line }: { title: string; line: string 
 export function Credentials() {
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <section id="certificates" className="section">
+    <div id="certificates" data-anchor className="section border-y border-line bg-band">
       <div className="wrap">
         <SectionReveal className="text-center">
-          <h2 className="h-section ">Certificates you earn</h2>
+          <h3 className="h-block">Certificates you <span className="accent">earn</span></h3>
           <p className="mx-auto mt-3 max-w-2xl leading-7">You leave with two certificates that say what you studied and what you built.</p>
         </SectionReveal>
         <StaggerList className="mx-auto mt-8 grid max-w-4xl grid-cols-1 justify-items-center gap-8 md:grid-cols-2">
           {credentials.map((c, i) => (
             <StaggerItem key={c.title} className="card flex w-full min-w-0 flex-col p-4">
               <CertificateFrame title={c.title} line={c.line} />
-              <h3 className="mt-4 h-card">{c.title}</h3>
+              <h4 className="mt-4 h-card">{c.title}</h4>
               <p className="mt-1 text-sm leading-6">{c.text}</p>
               <button type="button" onClick={() => setOpen(i)} className="btn btn-quiet mt-4 self-start" aria-label={`Preview Sample: ${c.title}`}>Preview Sample</button>
             </StaggerItem>
@@ -45,6 +45,6 @@ export function Credentials() {
       <AnimatePresence>
         {open !== null && <Modal wide title={credentials[open].title} onClose={() => setOpen(null)}><CertificateFrame {...credentials[open]} /></Modal>}
       </AnimatePresence>
-    </section>
+    </div>
   );
 }

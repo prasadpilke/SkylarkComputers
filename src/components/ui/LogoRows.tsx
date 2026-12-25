@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-/** Decorative scrolling logo rows. The caller lists the names for screen readers and offers the pause control. */
+/** Decorative scrolling logo rows. The caller lists the names for screen readers. Resting the mouse on a row stops it. */
 export function LogoRows({ companies }: { companies: { name: string; src: string; dark?: boolean }[] }) {
   return (
     <div aria-hidden className="grid gap-4">

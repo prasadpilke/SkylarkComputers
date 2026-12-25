@@ -4,7 +4,8 @@ import { studentMessages } from "../src/data/messages";
 import { expect, OFFLINE, test, type Page } from "./offline";
 
 // Runs against the production build.
-const routes = ["/", "/courses", ...courses.map((c) => `/courses/${c.slug}`), "/internships", "/placements", "/reviews", "/about", "/contact", "/privacy", "/terms", "/refund", "/placement-support"];
+const routes = ["/", ...courses.map((c) => `/courses/${c.slug}`), "/privacy", "/terms", "/refund", "/placement-support"];
+const sections = ["courses", "internships", "placements", "reviews", "about", "contact"];
 const widths = [320, 375, 768, 1024, 1440, 1920];
 // The site is dark only; a light OS preference must change nothing.
 const themes = ["light"] as const;
@@ -28,13 +29,23 @@ const overflowing = (page: Page) =>
     }).map((el) => `${el.tagName}.${el.getAttribute("class")?.slice(0, 60)}`);
   });
 
+const seriousAxe = async (page: Page, inside?: string) => {
+  const axe = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).exclude("iframe");
+  const { violations } = await (inside ? axe.include(inside) : axe).analyze();
+  return violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+};
+const stubMap = (page: Page) => page.route("https://www.google.com/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>Map</title><p>Map</p>" }));
+/** How far the top of a section is from the bottom of the navbar. */
+const offset = (page: Page, id: string) => page.evaluate((i) => document.getElementById(i)!.getBoundingClientRect().top - document.querySelector("header")!.getBoundingClientRect().bottom, id);
+const mainLink = (page: Page, name: string) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
+
 for (const theme of themes) {
   test.describe(`dark only, ${theme} OS preference`, () => {
     test.use({ colorScheme: theme, contextOptions: { reducedMotion: "reduce" } });
     for (const route of routes) {
       test(`${route}: fits 320 to 1440 px, no console errors, no serious axe violations`, async ({ page }) => {
         const errors = watch(page);
-        await page.route("https://www.google.com/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>Map</title><p>Map</p>" }));
+        await stubMap(page);
         await page.goto(route);
         await expect(page.locator("html")).toHaveClass(/(^| )dark( |$)/);
         await expect(page.getByRole("button", { name: /light and dark theme/ })).toHaveCount(0);
@@ -46,20 +57,163 @@ for (const theme of themes) {
         for (const width of [375, 1440]) {
           await page.setViewportSize({ width, height: 800 });
           await page.waitForTimeout(900); // let entrance fades finish before measuring contrast
-          const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).exclude("iframe").analyze();
-          const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-          expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+          expect(await seriousAxe(page)).toEqual([]);
         }
         await expect(page.locator("canvas")).toHaveCount(route === "/" ? 1 : 0);
         expect(errors).toEqual([]);
       });
     }
+    for (const id of sections.filter((s) => s !== "reviews")) {
+      test(`${id}: every tab fits and has no serious axe violations`, async ({ page }) => {
+        await stubMap(page);
+        await page.goto(`/#${id}`);
+        const list = page.locator(`#${id}`).getByRole("tablist", { name: /^(More about|Visiting)/ });
+        const names = await list.getByRole("tab").allTextContents();
+        expect(names.length).toBeGreaterThan(2);
+        for (const name of names) {
+          const tab = list.getByRole("tab", { name, exact: true });
+          await expect(async () => {
+            await tab.click();
+            await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
+          }).toPass();
+          const panel = page.getByRole("tabpanel", { name, exact: true });
+          await expect(panel).toBeVisible();
+          for (const width of [320, 768, 1440]) {
+            await page.setViewportSize({ width, height: 800 });
+            expect(await overflowing(page), `${id} / ${name} at ${width}px`).toEqual([]);
+          }
+          await page.waitForTimeout(300);
+          expect(await seriousAxe(page, `[id="${await panel.getAttribute("id")}"]`), name).toEqual([]);
+        }
+      });
+    }
   });
 }
 
+test.describe("one page", () => {
+  test.beforeEach(({ page }) => stubMap(page));
+
+  test("menu links glide to each section and the menu follows the scroll", async ({ page }) => {
+    const errors = watch(page);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await expect(mainLink(page, "Home")).toHaveAttribute("aria-current", "location");
+    await page.evaluate(() => { (window as unknown as { kept: boolean }).kept = true; });
+    for (const [name, id] of [["Contact", "contact"], ["Placements", "placements"], ["IT Courses", "courses"], ["Internships", "internships"], ["Reviews", "reviews"], ["About Us", "about"]]) {
+      await page.evaluate(() => {
+        const w = window as unknown as { passed: Set<number> };
+        w.passed = new Set();
+        addEventListener("scroll", () => w.passed.add(Math.round(scrollY)));
+      });
+      await mainLink(page, name).click();
+      await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+      await expect.poll(async () => Math.abs(await offset(page, id)), { message: name }).toBeLessThanOrEqual(3);
+      // Smooth: it passed through places between the start and the end.
+      expect(await page.evaluate(() => (window as unknown as { passed: Set<number> }).passed.size)).toBeGreaterThan(4);
+      await expect(mainLink(page, name)).toHaveAttribute("aria-current", "location");
+      await expect(page.locator("header [aria-current]:visible")).toHaveCount(1);
+    }
+    // The same link works again after scrolling away.
+    await page.mouse.wheel(0, 3000);
+    await page.waitForTimeout(600);
+    await mainLink(page, "About Us").click();
+    await expect.poll(async () => Math.abs(await offset(page, "about"))).toBeLessThanOrEqual(3);
+    await page.getByRole("link", { name: "Skylark Computer home" }).first().click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true); // never reloaded
+    expect(errors).toEqual([]);
+  });
+
+  test("a course opens without a reload, and the menu and Back return to the page", async ({ page }) => {
+    const errors = watch(page);
+    await page.goto("/#courses");
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => { (window as unknown as { kept: boolean }).kept = true; });
+    await page.locator("#courses article").nth(4).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const left = await page.evaluate(() => scrollY);
+    await page.locator("#courses article").nth(4).getByRole("heading").getByRole("link").click();
+    await expect(page).toHaveURL(/\/courses\/[a-z-]+$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    await expect(mainLink(page, "IT Courses")).toHaveAttribute("aria-current", "location");
+    await page.goBack();
+    await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - left)).toBeLessThanOrEqual(3);
+    await page.goForward();
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    await mainLink(page, "Placements").click();
+    await expect(page).toHaveURL(/\/#placements$/);
+    await expect.poll(async () => Math.abs(await offset(page, "placements"))).toBeLessThanOrEqual(3);
+    expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test("old addresses open the matching section", async ({ page }) => {
+    for (const id of sections) {
+      await page.goto("about:blank");
+      await page.goto(`/${id}`);
+      await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+      await expect.poll(async () => Math.abs(await offset(page, id)), { message: id }).toBeLessThanOrEqual(3);
+    }
+  });
+
+  test("a menu link pressed with the keyboard moves the focus into the section", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await mainLink(page, "Contact").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#contact")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#contact a").first()).toBeFocused();
+  });
+
+  test("the phone menu closes and lands on the section", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/");
+    await expect(async () => {
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await expect(page.getByRole("navigation", { name: "Mobile" })).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    expect(await overflowing(page)).toEqual([]);
+    await page.waitForTimeout(400);
+    expect(await seriousAxe(page, "header")).toEqual([]);
+    await page.getByRole("navigation", { name: "Mobile" }).getByRole("link", { name: "Reviews" }).click();
+    await expect(page.getByRole("navigation", { name: "Mobile" })).toHaveCount(0);
+    await expect.poll(async () => Math.abs(await offset(page, "reviews"))).toBeLessThanOrEqual(3);
+  });
+});
+
+test("a dialog leaves the navbar and the page where they were", async ({ playwright, baseURL }) => {
+  const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] }); // real scrollbars take up space
+  try {
+    const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 800 } });
+    await stubMap(page);
+    await page.goto("/#placements");
+    await page.waitForLoadState("networkidle");
+    const place = () => page.evaluate(() => ["header", "#placements h2", "#placements", "footer"].map((q) => {
+      const { left, top, width } = document.querySelector(q)!.getBoundingClientRect();
+      return [q, Math.round(left), Math.round(top), Math.round(width)];
+    }));
+    await page.waitForTimeout(800);
+    const before = await place();
+    expect(before[0]).toEqual(["header", 0, 0, 1425]);
+    await page.getByRole("button", { name: "Book Demo", exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(await place()).toEqual(before);
+    await page.mouse.move(20, 700);
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(300);
+    expect(await place()).toEqual(before); // the page behind stays still
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(await place()).toEqual(before);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("mega menu works by keyboard", async ({ page }) => {
-  await page.goto("/about");
-  const trigger = page.getByRole("button", { name: "IT Courses" });
+  await page.goto("/privacy");
+  const trigger = page.getByRole("button", { name: "Course menu" });
   await expect(async () => {
     await trigger.focus();
     await page.keyboard.press("Enter");
@@ -75,8 +229,8 @@ test("mega menu works by keyboard", async ({ page }) => {
 });
 
 test("CustomSelect works by keyboard", async ({ page }) => {
-  await page.goto("/contact");
-  const box = page.getByRole("combobox", { name: "Course" });
+  await page.goto("/#contact");
+  const box = page.locator("#contact").getByRole("combobox", { name: "Course" });
   await expect(async () => {
     await box.focus();
     await page.keyboard.press("ArrowDown");
@@ -101,7 +255,7 @@ test.describe("reduced motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
   test("shows final numbers and a still icon cloud", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("10,000+", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Skylark in numbers" }).getByText("10,000+", { exact: true })).toBeVisible();
     const cloud = page.getByRole("img", { name: /Rotating cloud/ });
     await cloud.scrollIntoViewIfNeeded();
     await page.waitForLoadState("networkidle"); // icons load when the cloud comes into view
@@ -121,7 +275,7 @@ test("home: course filter, syllabus button, roadmap and dialogs work", async ({ 
     await search.fill("gradle");
     await expect(page.locator("#courses article")).toHaveCount(1, { timeout: 2000 });
   }).toPass();
-  await page.getByRole("button", { name: "Download Syllabus" }).click();
+  await page.locator("#courses").getByRole("button", { name: "Download Syllabus" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
   await page.keyboard.press("Escape");
@@ -140,7 +294,7 @@ test("home: course filter, syllabus button, roadmap and dialogs work", async ({ 
 // Real time on purpose: a faked clock stalls the exit animation.
 test("the call back popup opens after a minute and can be closed", async ({ page }) => {
   test.setTimeout(150_000);
-  await page.goto("/about");
+  await page.goto("/privacy");
   await expect(page.getByRole("dialog", { name: "Request a call back" })).toBeVisible({ timeout: 75_000 });
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -148,7 +302,7 @@ test("the call back popup opens after a minute and can be closed", async ({ page
 
 test("memory stays flat over ten route changes", async ({ page }) => {
   const errors = watch(page);
-  await page.goto("/about");
+  await page.goto("/courses/iot");
   const cdp = await page.context().newCDPSession(page);
   const heap = async () => {
     await cdp.send("HeapProfiler.collectGarbage");
@@ -157,9 +311,9 @@ test("memory stays flat over ten route changes", async ({ page }) => {
   let early = 0;
   for (let i = 0; i < 5; i++) {
     if (i === 1) early = await heap();
-    for (const name of ["Internships", "About Us"]) {
-      await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name }).click();
-      await page.waitForURL(`**/${name.split(" ")[0].toLowerCase()}`);
+    for (const [link, url] of [[mainLink(page, "Internships"), "**/#internships"], [page.locator("footer").getByRole("link", { name: "Terms" }), "**/terms"]] as const) {
+      await link.click();
+      await page.waitForURL(url);
       await page.waitForTimeout(1200);
     }
   }
@@ -170,23 +324,19 @@ test("memory stays flat over ten route changes", async ({ page }) => {
 });
 
 test("pending claims never reach production", async ({ page }) => {
-  for (const route of ["/", "/placements", "/reviews", "/about", "/contact"]) {
-    await page.goto(route);
-    await expect(page.getByText(/Sample slot|Student name|Alumni name|Trainer name|hidden in production/)).toHaveCount(0);
-  }
-  await page.goto("/reviews");
+  await page.goto("/");
+  await expect(page.getByText(/Sample slot|Student name|Alumni name|Trainer name|hidden in production/)).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Find us on Google" })).toBeVisible();
 });
 
-test("every course in the menu has a working page", async ({ page, request }) => {
-  await page.goto("/about");
+test("every course in the menu has a working page", async ({ request }) => {
   expect(courses).toHaveLength(14);
   for (const c of courses) expect((await request.get(`/courses/${c.slug}`)).status(), c.slug).toBe(200);
 });
 
-test("placements: wall filters, records, carousel and FAQ work", async ({ page }) => {
+test("placements: wall filters, records and FAQ work", async ({ page }) => {
   const errors = watch(page);
-  await page.goto("/placements");
+  await page.goto("/#placements");
   const wall = page.locator("#placement-wall");
   await expect(async () => {
     await wall.getByRole("button", { name: /^Oct 2026/ }).click();
@@ -205,24 +355,71 @@ test("placements: wall filters, records, carousel and FAQ work", async ({ page }
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
+  const tab = (name: string) => page.locator("#placements").getByRole("tab", { name, exact: true }).click();
+  await tab("Records");
   await page.getByRole("button", { name: "2024", exact: true }).click();
   await page.getByPlaceholder(/Search records/).fill("neha verma");
   await expect(page.getByText(/Showing 1 of 1 records for 2024/)).toBeVisible();
 
-  await page.getByRole("button", { name: "Next reviews" }).click();
-  await expect(page.getByText(studentMessages[2].message)).toBeVisible();
-
+  await tab("Questions");
   await page.getByRole("button", { name: "Show all questions" }).click();
   await page.getByRole("button", { name: "Is a job guaranteed?" }).click();
   await expect(page.getByText(/We prepare you and help you apply/)).toBeVisible();
-  await expect(page.locator("canvas")).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("the pill in the menu stays level while the page scrolls and ends on the right link", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await stubMap(page);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  for (const [name, id] of [["Contact", "contact"], ["Internships", "internships"]]) {
+    // The pill may slide sideways between links, never up or down.
+    const drift = page.evaluate(() => new Promise<number>((done) => {
+      const t0 = performance.now(), link = document.querySelector('nav[aria-label="Main"] a')!;
+      let worst = 0;
+      const tick = () => {
+        const pill = document.querySelector('nav[aria-label="Main"] span.-z-10')?.getBoundingClientRect(), a = link.getBoundingClientRect();
+        if (pill) worst = Math.max(worst, Math.abs(pill.top + pill.height / 2 - a.top - a.height / 2));
+        if (performance.now() - t0 < 1800) requestAnimationFrame(tick); else done(worst);
+      };
+      tick();
+    }));
+    await mainLink(page, name).click();
+    expect(await drift).toBeLessThan(2);
+    await expect.poll(() => offset(page, id).then(Math.abs)).toBeLessThan(4);
+    await expect.poll(() => page.evaluate((i) => {
+      const link = document.querySelector(`nav[aria-label="Main"] a[href="/#${i}"]`)!.getBoundingClientRect(), pill = document.querySelector('nav[aria-label="Main"] span.-z-10')!.getBoundingClientRect();
+      return Math.round(Math.abs(link.left + link.width / 2 - pill.left - pill.width / 2));
+    }, id)).toBeLessThan(3);
+  }
+});
+
+test("every social button opens its page in a new tab", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await stubMap(page);
+  await page.goto("/");
+  const pages = {
+    Facebook: "https://www.facebook.com/share/1AGYBcdZJf/",
+    Instagram: "https://www.instagram.com/skylark__computers",
+    LinkedIn: "https://www.linkedin.com/in/skylark-computer-3a019161",
+  };
+  for (const [name, href] of Object.entries(pages)) {
+    const links = page.getByRole("link", { name, exact: true });
+    await expect(links).toHaveCount(3); // call strip, contact section, footer
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+  }
+  await expect(page.getByRole("img", { name: /not added yet/ })).toHaveCount(0);
 });
 
 test("the header fits at laptop and tablet widths", async ({ page }) => {
   for (const width of [1024, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/about");
+    await page.goto("/privacy");
     const header = page.locator("header");
     expect(await header.evaluate((el) => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().height < 100)).toBeTruthy();
     for (const link of await header.getByRole("navigation", { name: "Main" }).getByRole("link").all()) expect(await link.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe("nowrap");
@@ -230,7 +427,7 @@ test("the header fits at laptop and tablet widths", async ({ page }) => {
 });
 
 test("navbar search finds courses and batch timings", async ({ page }) => {
-  await page.goto("/about");
+  await page.goto("/privacy");
   const search = page.locator("header").getByRole("searchbox", { name: "Search courses or batches" });
   await expect(async () => {
     await search.fill("");
@@ -255,21 +452,20 @@ test("hero phrase rotates without moving the page", async ({ page }) => {
   expect((await actions.boundingBox())!.y).toBe(before);
 });
 
-test("track finder, internship tabs, review filter and syllabus toggle work", async ({ page }) => {
+test("track finder, internship tabs, all messages and syllabus toggle work", async ({ page }) => {
   const errors = watch(page);
-  await page.goto("/courses");
+  await page.goto("/");
   await expect(async () => {
     await page.getByRole("button", { name: /^Work with data/ }).click();
-    await expect(page.locator("#catalog article")).toHaveCount(4, { timeout: 2000 });
+    await expect(page.locator("#courses article")).toHaveCount(4, { timeout: 2000 });
   }).toPass();
-  await page.goto("/internships");
   await expect(async () => {
     await page.getByRole("tab", { name: "MySQL Database" }).click();
     await expect(page.getByRole("link", { name: "View the matching course" })).toHaveAttribute("href", "/courses/database", { timeout: 2000 });
   }).toPass();
-  await page.goto("/reviews");
+  await page.getByRole("button", { name: "Show all messages" }).click();
   await expect(page.getByText("Reply from Madhavi Ma'am")).toHaveCount(studentMessages.filter((m) => m.reply).length);
-  for (const m of studentMessages) await expect(page.getByText(m.name, { exact: true })).toBeVisible();
+  for (const m of studentMessages) await expect(page.locator("#reviews").getByText(m.name, { exact: true })).toBeVisible();
   await expect(page.getByText(/sample review/i)).toHaveCount(0);
   await page.goto("/courses/full-stack-web-development");
   const modules = page.locator("main button[aria-expanded]").filter({ hasText: "MOD-" });
@@ -301,7 +497,7 @@ test("the server guards the syllabus PDFs and accepts only POST enquiries", asyn
 });
 
 test("static export keeps the security headers", async ({ request }) => {
-  const res = await request.get("/about");
+  const res = await request.get("/terms");
   expect(res.headers()["content-security-policy"]).toContain("font-src 'self' data:");
   expect(res.headers()["x-frame-options"]).toBe("DENY");
   expect((await request.get("/opengraph-image")).headers()["content-type"]).toBe("image/png");

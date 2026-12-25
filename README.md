@@ -44,7 +44,7 @@ If codes stop arriving, look for keys starting `send:failed:` in the `rate_limit
 | Phone, address, social links, video, partner count, rating | `src/data/site.ts` |
 | Courses | `src/data/courses.ts`, then `npm run syllabi` |
 | Home page text, reviews, guides, roadmap, logos list | `src/data/home.ts` |
-| Placements page: students, records, stories, team, FAQs | `src/data/placements.ts` |
+| Placements section: students, records, stories, team, FAQs | `src/data/placements.ts` |
 | Course overviews, durations, FAQs | `src/data/courseDetails.ts` |
 | Internship, review and page copy | `src/data/internships.ts`, `reviews.ts`, `pages.ts` |
 | Course photos | `src/data/media.ts`, `public/photos/` |

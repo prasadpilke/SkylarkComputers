@@ -45,7 +45,7 @@ export function MegaMenu({ onNavigate }: { onNavigate: () => void }) {
         </div>
       </div>
       <p className="border-t border-line px-5 py-2 text-xs text-muted">Every course includes Communication Skills and a Domain Internship with Verified Certificate.</p>
-      <Link href="/courses" onClick={onNavigate} className="flex items-center justify-between border-t border-line bg-band px-5 py-3 text-sm font-semibold text-ink hover:text-accent-text">
+      <Link href="/#courses" onClick={onNavigate} className="flex items-center justify-between border-t border-line bg-band px-5 py-3 text-sm font-semibold text-ink hover:text-accent-text">
         Explore All IT Courses <ArrowRight aria-hidden size={16} />
       </Link>
     </div>

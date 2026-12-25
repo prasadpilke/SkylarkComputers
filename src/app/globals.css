@@ -8,7 +8,9 @@
   --ink: #f8fafc; --body: #cbd5e1; --muted: #94a3b8;
   --primary: #c89b3c; --on-primary: #060e1f;
   --accent: #c89b3c; --accent-text: #e5c36e; --danger: #ff9ea2; --ok: #5fd6a6;
+  --bar-height: 78px; /* the sticky navbar; anchors stop below it */
 }
+@media (min-width: 64rem) { :root { --bar-height: 92px; } }
 
 @theme inline {
   --color-canvas: var(--canvas); --color-card: var(--card); --color-band: var(--band); --color-line: var(--line);
@@ -26,13 +28,16 @@
   --text-base: 1rem; --text-base--line-height: 1.7;
 }
 
+/* The space of the scrollbar is kept while a dialog hides it, so the page does not change width. */
+html { scrollbar-gutter: stable; }
 html, body { overflow-x: clip; }
 body { @apply bg-canvas font-sans text-[16px] leading-[1.68] text-body antialiased sm:text-[17px]; }
 
 @layer base {
-  h1, h2, h3 { @apply font-display text-ink; letter-spacing: -0.03em; text-wrap: balance; }
-  section[id], [data-anchor] { scroll-margin-top: 7rem; }
-  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+  h1, h2, h3, h4 { @apply font-display text-ink; letter-spacing: -0.03em; text-wrap: balance; }
+  section[id], [data-anchor] { scroll-margin-top: calc(var(--bar-height) - 1px); }
+  [tabindex="-1"]:focus { outline: none; }
+  :focus-visible:not([tabindex="-1"]) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 }
 
 @layer components {
@@ -41,9 +46,12 @@ body { @apply bg-canvas font-sans text-[16px] leading-[1.68] text-body antialias
   .label { @apply text-[13px] font-semibold uppercase tracking-[0.14em] text-muted; }
   .h-hero { @apply text-4xl font-bold leading-[1.08] tracking-[-0.025em] sm:text-5xl lg:text-[62px]; }
   .h-section { @apply text-3xl font-bold leading-[1.14] tracking-[-0.02em] sm:text-4xl lg:text-[46px]; }
+  .h-block { @apply text-2xl font-bold leading-[1.2] tracking-[-0.02em] sm:text-3xl; }
   .h-card { @apply text-xl font-bold leading-[1.28] text-white sm:text-[22px]; }
   .h-sub { @apply text-lg font-medium leading-[1.55] text-slate-300 sm:text-xl; }
   .meta { @apply text-[15px] font-medium text-champagne; }
+  /* Call strip, navbar, numbers strip and footer: dark on the left, light on the right. */
+  .bar { color: #f8f1de; background: linear-gradient(100deg, #060e1f 0%, #0b1a38 30%, #17356a 64%, #28508f 100%); }
   .accent { @apply font-serif font-semibold italic text-accent-text; letter-spacing: 0; }
   .scroll-thin { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
   .btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-sm border px-5 py-2.5 text-[15px] font-semibold leading-snug transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60; }
@@ -74,11 +82,26 @@ body { @apply bg-canvas font-sans text-[16px] leading-[1.68] text-body antialias
 .rise { animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes rise { from { transform: translateY(18px); } }
 
+.panel-in { animation: panel-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* Moving between pages (components/ui/PageTransition.tsx): the old page fades, the new one rises in, and the frame stays still. */
+::view-transition { pointer-events: none; }
+::view-transition-old(.page) { animation: page-out 0.16s ease-in both; }
+::view-transition-new(.page) { animation: page-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(16px); } }
+.vt-header { view-transition-name: site-header; }
+.vt-demo { view-transition-name: site-demo; }
+.vt-chat { view-transition-name: site-chat; }
+::view-transition-group(site-header), ::view-transition-group(site-demo), ::view-transition-group(site-chat) { animation: none; z-index: 10; }
+::view-transition-old(site-header), ::view-transition-old(site-demo), ::view-transition-old(site-chat) { display: none; }
+::view-transition-new(site-header), ::view-transition-new(site-demo), ::view-transition-new(site-chat) { animation: none; }
+
 .fade-in { animation: fade-in 0.6s ease both; }
 @keyframes fade-in { from { opacity: 0; } }
 
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
   .marquee { overflow-x: auto; mask-image: none; }
 }

@@ -25,11 +25,11 @@ export function LearningRoadmap() {
   );
 
   return (
-    <section className="section border-y border-line bg-card">
+    <div className="section border-y border-line bg-card">
       <div className="wrap">
         <SectionReveal className="text-center">
           <p className="label">Learning curve</p>
-          <h2 className="h-section mt-2">From first loop to <span className="accent">first interview</span></h2>
+          <h3 className="h-block mt-2">From first loop to <span className="accent">first interview</span></h3>
         </SectionReveal>
 
         <ol className="relative mx-auto mt-10 hidden aspect-[1000/220] max-w-6xl lg:block">
@@ -57,6 +57,6 @@ export function LearningRoadmap() {
           </AnimatePresence>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

@@ -17,10 +17,10 @@ const points = [
 export function CampusVideo() {
   const [open, setOpen] = useState(false);
   return (
-    <section className="section border-y border-line bg-band">
+    <div className="section border-y border-line bg-card">
       <div className="wrap grid items-center gap-10 lg:grid-cols-2">
         <SectionReveal className="min-w-0">
-          <h2 className="h-section ">Why Students Choose Skylark Computer in Nigdi</h2>
+          <h3 className="h-block">Why Students Choose Skylark Computer in Nigdi</h3>
           <dl className="mt-6 border-t border-line">
             {points.map(([title, text]) => (
               <div key={title} className="border-b border-line py-4">
@@ -53,6 +53,6 @@ export function CampusVideo() {
           </Modal>
         )}
       </AnimatePresence>
-    </section>
+    </div>
   );
 }
