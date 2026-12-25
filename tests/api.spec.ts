@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { buildSlackMessage, istTime, notifySlack, type SlackLead } from "../functions/lib/notifySlack";
 import { getEnv } from "../server/env";
 import { handleEnquiry, handleOtpSend, handleSyllabus, handleSyllabusLead } from "../server/handlers";
-import { sendMail } from "../server/mail";
+import { withRetry } from "../server/mail";
 import { createOtp, createSession, SESSION_TTL } from "../server/token";
 import { detailsSchema, leadSchema } from "../src/lib/schema";
 import { ENV, fakeServices, SLACK, type Fake } from "./fakes";
@@ -44,35 +44,36 @@ test.describe("form validation", () => {
 });
 
 test.describe("sending mail", () => {
-  const gmail = { user: "sender@example.com", pass: "secret" };
+  const gmail = { user: "sender@example.com", pass: "abcdefghijklmnop" };
   const mail = { to: "asha@example.com", subject: "s", text: "t", html: "h" };
-  const via = (results: (null | { code: string })[]) => {
-    const ports: number[] = [];
-    const connect = ((options: { port: number }) => {
-      ports.push(options.port);
-      return { sendMail: async () => { const r = results[ports.length - 1]; if (r) throw Object.assign(new Error("refused for asha@example.com"), r); } };
-    }) as unknown as Parameters<typeof sendMail>[2];
-    return { ports, connect };
+  /** Fails with each message in turn, then succeeds. */
+  const failing = (...messages: string[]) => {
+    const tries: string[] = [];
+    const send = withRetry(async (_gmail, m) => {
+      const message = messages[tries.push(m.to) - 1];
+      if (message) throw new Error(message);
+    });
+    return { tries, send };
   };
 
-  test("uses the second port only when the first fails", async () => {
-    const good = via([null]);
-    await sendMail(gmail, mail, good.connect);
-    expect(good.ports).toEqual([465]);
-    const second = via([{ code: "ETIMEDOUT" }, null]);
-    await sendMail(gmail, mail, second.connect);
-    expect(second.ports).toEqual([465, 587]);
-    expect(fake.logs.join()).toContain("ETIMEDOUT");
+  test("a dropped connection is tried once more", async () => {
+    const good = failing();
+    await good.send(gmail, mail);
+    expect(good.tries).toHaveLength(1);
+    const dropped = failing("SMTP connection closed by server while sending to <asha@example.com>");
+    await dropped.send(gmail, mail);
+    expect(dropped.tries).toHaveLength(2);
+    expect(fake.logs.join()).toContain("connection closed by server");
     expect(fake.logs.join()).not.toContain("asha@example.com");
   });
 
   test("reports a failure, and does not repeat a refused password", async () => {
-    const down = via([{ code: "ECONNECTION" }, { code: "ECONNECTION" }]);
-    await expect(sendMail(gmail, mail, down.connect)).rejects.toThrow();
-    expect(down.ports).toEqual([465, 587]);
-    const refused = via([{ code: "EAUTH" }]);
-    await expect(sendMail(gmail, mail, refused.connect)).rejects.toThrow();
-    expect(refused.ports).toEqual([465]);
+    const down = failing("Socket timeout!", "Socket timeout!");
+    await expect(down.send(gmail, mail)).rejects.toThrow("Socket timeout!");
+    expect(down.tries).toHaveLength(2);
+    const refused = failing("Failed to plain authentication: 535-5.7.8 Username and Password not accepted.");
+    await expect(refused.send(gmail, mail)).rejects.toThrow("535");
+    expect(refused.tries).toHaveLength(1);
   });
 });
 
@@ -111,7 +112,7 @@ test.describe("email code", () => {
   test("a failed email can be retried at once; a sent one has a short wait", async () => {
     fake.mailFails = true;
     expect((await askCode()).status).toBe(502);
-    expect([...fake.counters.keys()]).toContain("send:failed:unknown connection lost for [email] (the app password is not 16 characters)");
+    expect([...fake.counters.keys()]).toContain("send:failed:connection lost for [email] (the app password is not 16 characters)");
     fake.mailFails = false;
     expect((await askCode()).status).toBe(200);
     const again = await askCode();

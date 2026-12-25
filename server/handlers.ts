@@ -52,8 +52,10 @@ export async function handleOtpSend(request: Request, raw: unknown, send: Send):
     try {
       await send(env.gmail, otpMail(email, otp));
     } catch (e) {
+      const why = mailFailure(e, env.gmail);
+      console.error("[mail] not sent:", why);
       await count.release(`send:wait:${who}`); // so they can try again at once
-      await count.incr(`send:failed:${mailFailure(e, env.gmail)}`, 86400).catch(() => null); // the reason, to look up in rate_limits
+      await count.incr(`send:failed:${why}`, 86400).catch(() => null); // to look up in rate_limits
       return fail("We could not send the code. Please try again, or call or WhatsApp us.", 502);
     }
     return json({ ok: true, token });

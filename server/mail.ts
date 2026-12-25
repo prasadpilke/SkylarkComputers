@@ -1,4 +1,3 @@
-import nodemailer from "nodemailer";
 import { site } from "../src/data/site";
 import { OTP_TTL } from "./token";
 
@@ -6,32 +5,22 @@ export type Gmail = { user: string; pass: string };
 export type Mail = { to: string; subject: string; text: string; html: string };
 export type Send = (gmail: Gmail, mail: Mail) => Promise<void>;
 
-// Two separate ways into Gmail. The second is used only when the first cannot connect.
-const routes = [{ port: 465, secure: true }, { port: 587, secure: false, requireTLS: true }];
-
-/** Why a send failed. Safe to log and store: it holds no address and no password. */
+/** Why a send failed, in words that are safe to log and store: no address and no password. */
 export function mailFailure(e: unknown, gmail: Gmail): string {
-  const { code, message } = e as { code?: string; message?: string };
-  const shape = gmail.pass.length === 16 ? "" : " (the app password is not 16 characters)";
-  return `${code ?? "unknown"} ${String(message).replace(/\S+@\S+/g, "[email]").replace(/\s+/g, " ").slice(0, 80).trim()}${shape}`;
+  const why = String(e instanceof Error ? e.message : e).replace(/\S+@\S+/g, "[email]").replace(/\s+/g, " ").slice(0, 90).trim();
+  return gmail.pass.length === 16 ? why : `${why} (the app password is not 16 characters)`;
 }
 
-/** Needs Cloudflare's nodejs_compat flag. */
-export async function sendMail(gmail: Gmail, mail: Mail, connect: typeof nodemailer.createTransport = nodemailer.createTransport): Promise<void> {
-  let failure: unknown;
-  for (const route of routes) {
-    try {
-      const transport = connect({ host: "smtp.gmail.com", ...route, auth: gmail, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 8000, disableFileAccess: true, disableUrlAccess: true });
-      await transport.sendMail({ from: { name: site.name, address: gmail.user }, ...mail });
-      return;
-    } catch (e) {
-      failure = e;
-      console.error(`[mail] port ${route.port} failed:`, mailFailure(e, gmail));
-      if ((e as { code?: string }).code === "EAUTH") break; // a refused password will be refused again
-    }
+/** A dropped connection usually works the second time. A refused password (535) does not, so it is not repeated. */
+export const withRetry = (deliver: Send): Send => async (gmail, mail) => {
+  try {
+    await deliver(gmail, mail);
+  } catch (e) {
+    if (/\b535\b/.test(String(e))) throw e;
+    console.error("[mail] trying again after:", mailFailure(e, gmail));
+    await deliver(gmail, mail);
   }
-  throw failure;
-}
+};
 
 export function otpMail(to: string, code: string): Mail {
   const note = `It works for ${OTP_TTL / 60} minutes. If you did not ask for it, ignore this email.`;

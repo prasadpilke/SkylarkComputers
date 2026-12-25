@@ -48,7 +48,7 @@ About: prose and ruled objectives, the Lab diorama. Contact: form first, campus 
 ## Cloudflare Pages
 - Static export plus Pages Functions, replacing the Netlify setup and Next.js API routes.
 - Forms verify the email address with a code. SMS was dropped because it needs a paid plan, so the mobile number is stored as given and marked not verified on Slack.
-- Mail goes to Gmail through `nodemailer`, on port 465 and then 587 if that fails. It runs on Cloudflare with `nodejs_compat`.
+- Mail goes to Gmail through `worker-mailer` on port 465, and once more if the connection drops. Nodemailer was tried and dropped: it looks up Gmail's IP address and connects to that. Local Wrangler hides the problem, but on Cloudflare's servers the connection fails.
 - A verified student is remembered by a signed 30-day cookie, and has one row in `enquiries`. A saved enquiry counts as sent even if Slack fails.
 - Security headers are in `public/_headers`; function responses set their own.
 - Syllabus PDFs are in `public/syllabi/`. A function blocks direct access; the API route reads them through `ASSETS`.
