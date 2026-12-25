@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { buildSlackMessage, istTime, notifySlack, type SlackLead } from "../functions/lib/notifySlack";
+import { getEnv } from "../server/env";
 import { handleEnquiry, handleOtpSend, handleSyllabus, handleSyllabusLead } from "../server/handlers";
 import { sendMail } from "../server/mail";
 import { createOtp, createSession, SESSION_TTL } from "../server/token";
@@ -224,6 +225,12 @@ test.describe("requests", () => {
     expect((await res.json()).error).toContain("call or WhatsApp");
     expect(fake.logs.join()).toMatch(/GMAIL_APP_PASSWORD, OTP_SECRET/);
     expect(fake.logs.join()).not.toMatch(/short|SUPABASE/);
+  });
+
+  test("settings pasted with quotes, spaces or hidden characters still work", () => {
+    const env = getEnv({ ...ENV, GMAIL_USER: ' "sender@example.com" ', GMAIL_APP_PASSWORD: '"abcd efgh\u00a0ijkl mnop\u200b"', SUPABASE_URL: "'https://db.example'" });
+    expect(env).toMatchObject({ gmail: { user: "sender@example.com", pass: "abcdefghijklmnop" }, supabase: { url: "https://db.example" } });
+    expect(getEnv({ ...ENV, GMAIL_APP_PASSWORD: '""' })).toBeNull();
   });
 
   test("logs hold no visitor details", async () => {

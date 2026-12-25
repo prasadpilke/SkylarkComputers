@@ -1,9 +1,10 @@
 import { z } from "zod";
 
-const optional = z.string().optional().transform((v) => v?.trim() || undefined);
+// Quotes around a value copied from .env are dropped: .env ignores them, Cloudflare keeps them.
+const optional = z.string().optional().transform((v) => v?.trim().replace(/^(["'])(.*)\1$/, "$2").trim() || undefined);
 const schema = z.object({
   GMAIL_USER: optional,
-  GMAIL_APP_PASSWORD: optional.transform((v) => v?.replace(/\s/g, "")),
+  GMAIL_APP_PASSWORD: optional.transform((v) => v?.replace(/[^a-z0-9]/gi, "") || undefined),
   OTP_SECRET: optional.transform((v) => (v && v.length >= 16 ? v : undefined)),
   SUPABASE_URL: optional,
   SUPABASE_SERVICE_ROLE_KEY: optional,
