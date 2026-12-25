@@ -6,8 +6,9 @@ export const site = {
   name: "Skylark Computer",
   established: 2008,
   trained: "10,000+",
-  /** Optional. Until it is set, a Cloudflare Pages build uses its own deployment address. */
-  url: absolute(process.env.NEXT_PUBLIC_SITE_URL || process.env.CF_PAGES_URL || "http://localhost:3000"),
+  /** Optional. Until it is set, a Cloudflare Pages build uses the project address, without the "61467029." that each
+      deployment gets in front: search engines are told not to index those. */
+  url: absolute(process.env.NEXT_PUBLIC_SITE_URL || process.env.CF_PAGES_URL?.replace(/\/\/[0-9a-f]{8}\./, "//") || "http://localhost:3000"),
   phone: "+91 7499599368",
   phoneHref: "tel:+917499599368",
   whatsappHref: "https://wa.me/917499599368?text=Hello%20Skylark%20Computer%2C%20I%20would%20like%20information%20about%20courses%2C%20fees%2C%20and%20upcoming%20batches.",
