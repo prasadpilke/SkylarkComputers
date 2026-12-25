@@ -28,7 +28,7 @@ export function fakeServices() {
     saveFails: false,
     mailFails: false,
     send: (async (_gmail, mail) => {
-      if (fake.mailFails) throw new Error("connection lost");
+      if (fake.mailFails) throw new Error(`connection lost for ${mail.to}`);
       fake.mails.push(mail);
     }) as Send,
     codeFor: (email: string) => fake.mails.filter((m) => m.to === email).at(-1)!.text.match(/\d{6}/)![0],

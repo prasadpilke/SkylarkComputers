@@ -111,6 +111,7 @@ test.describe("email code", () => {
   test("a failed email can be retried at once; a sent one has a short wait", async () => {
     fake.mailFails = true;
     expect((await askCode()).status).toBe(502);
+    expect([...fake.counters.keys()]).toContain("send:failed:unknown connection lost for [email] (the app password is not 16 characters)");
     fake.mailFails = false;
     expect((await askCode()).status).toBe(200);
     const again = await askCode();

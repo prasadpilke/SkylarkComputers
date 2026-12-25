@@ -9,6 +9,13 @@ export type Send = (gmail: Gmail, mail: Mail) => Promise<void>;
 // Two separate ways into Gmail. The second is used only when the first cannot connect.
 const routes = [{ port: 465, secure: true }, { port: 587, secure: false, requireTLS: true }];
 
+/** Why a send failed. Safe to log and store: it holds no address and no password. */
+export function mailFailure(e: unknown, gmail: Gmail): string {
+  const { code, message } = e as { code?: string; message?: string };
+  const shape = gmail.pass.length === 16 ? "" : " (the app password is not 16 characters)";
+  return `${code ?? "unknown"} ${String(message).replace(/\S+@\S+/g, "[email]").replace(/\s+/g, " ").slice(0, 80).trim()}${shape}`;
+}
+
 /** Needs Cloudflare's nodejs_compat flag. */
 export async function sendMail(gmail: Gmail, mail: Mail, connect: typeof nodemailer.createTransport = nodemailer.createTransport): Promise<void> {
   let failure: unknown;
@@ -19,10 +26,8 @@ export async function sendMail(gmail: Gmail, mail: Mail, connect: typeof nodemai
       return;
     } catch (e) {
       failure = e;
-      const { code, message } = e as { code?: string; message?: string };
-      // The reason matters in the logs, so it is kept without any address.
-      console.error(`[mail] port ${route.port} failed:`, code ?? "unknown", String(message).replace(/\S+@\S+/g, "[email]").slice(0, 200));
-      if (code === "EAUTH") break; // a refused password will be refused again
+      console.error(`[mail] port ${route.port} failed:`, mailFailure(e, gmail));
+      if ((e as { code?: string }).code === "EAUTH") break; // a refused password will be refused again
     }
   }
   throw failure;

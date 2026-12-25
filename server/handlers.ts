@@ -3,7 +3,7 @@ import { getCourse } from "../src/data/courses";
 import { detailsSchema, leadSchema, type FormType, type Lead } from "../src/lib/schema";
 import { getEnv, type Env } from "./env";
 import { clientIp, cookie, fail, hashKey, json, readJson, secure, setCookie, unavailable, wrongMethod } from "./http";
-import { otpMail, type Send } from "./mail";
+import { mailFailure, otpMail, type Send } from "./mail";
 import { addSyllabus, counters, recordSlack, saveEnquiry } from "./store";
 import { createOtp, createSession, matchOtp, OTP_TTL, readOtp, readSession, SESSION_TTL } from "./token";
 
@@ -51,8 +51,9 @@ export async function handleOtpSend(request: Request, raw: unknown, send: Send):
     const { otp, token } = await createOtp(env.secret, { email, mobile });
     try {
       await send(env.gmail, otpMail(email, otp));
-    } catch {
+    } catch (e) {
       await count.release(`send:wait:${who}`); // so they can try again at once
+      await count.incr(`send:failed:${mailFailure(e, env.gmail)}`, 86400).catch(() => null); // the reason, to look up in rate_limits
       return fail("We could not send the code. Please try again, or call or WhatsApp us.", 502);
     }
     return json({ ok: true, token });

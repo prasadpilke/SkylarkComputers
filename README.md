@@ -27,7 +27,7 @@ A visitor gives a mobile number and proves their email address with a 6-digit co
 
 Students are in the `enquiries` table. `syllabi` lists the PDFs they downloaded. `slack_notified` is false when the last Slack message failed, and `slack_error` says why.
 
-If codes stop arriving, look for `[mail]` in the Cloudflare function logs. `EAUTH` means Gmail refused the app password.
+If codes stop arriving, look for keys starting `send:failed:` in the `rate_limits` table, or `[mail]` in the Cloudflare function logs. `EAUTH` means Gmail refused the login: `GMAIL_USER` must be the account that created `GMAIL_APP_PASSWORD`.
 
 ## Deploy on Cloudflare Pages
 
